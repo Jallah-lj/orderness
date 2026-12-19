@@ -1,0 +1,59 @@
+# Annotated example FilePilot configuration.
+# Copy to ~/.filepilot/config.toml (or run: filepilot config init)
+
+[general]
+# Directories never scanned or organized.
+exclude_dirs = [".git", "node_modules", ".venv", "__pycache__", ".cache", "dist", "build"]
+# Whether dotfiles/dot-directories are considered.
+include_hidden = false
+
+# Categories are matched by file extension, highest priority first.
+# Files matching no category land in "Other".
+[[categories]]
+name = "Images"
+folder = "Images"
+extensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".heic", ".bmp"]
+priority = 10
+
+[[categories]]
+name = "Documents"
+folder = "Documents"
+extensions = [".pdf", ".docx", ".doc", ".txt", ".md", ".xlsx", ".pptx", ".odt", ".rtf"]
+priority = 10
+
+[[categories]]
+name = "Audio"
+folder = "Audio"
+extensions = [".mp3", ".wav", ".flac", ".aac", ".ogg", ".m4a"]
+priority = 10
+
+[[categories]]
+name = "Video"
+folder = "Video"
+extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm"]
+priority = 10
+
+[[categories]]
+name = "Archives"
+folder = "Archives"
+extensions = [".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar"]
+priority = 10
+
+[[categories]]
+name = "Code"
+folder = "Code"
+extensions = [".py", ".js", ".ts", ".java", ".go", ".rs", ".c", ".cpp", ".h", ".rb", ".sh"]
+priority = 10
+
+# Explicit rules are evaluated BEFORE category extension matching.
+[[rules]]
+match = "*.tar.gz"
+target = "Archives"
+priority = 100
+enabled = true
+
+[[rules]]
+match = "*.ISO"
+target = "Archives"
+priority = 100
+enabled = true
