@@ -6,8 +6,8 @@ and quality bar for changes.
 ## Development setup
 
 ```bash
-git clone https://github.com/your-org/filepilot-cli.git
-cd filepilot-cli
+git clone https://github.com/Jallah-lj/filepilot.git
+cd filepilot
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
@@ -16,7 +16,7 @@ pip install -e ".[dev]"
 ## Quality checks
 
 All of these must pass before a PR is merged (CI runs them on Linux, macOS,
-and Windows × Python 3.11–3.13):
+and Windows × Python 3.11–3.14):
 
 ```bash
 ruff check .            # lint
@@ -47,8 +47,7 @@ pytest                  # tests (coverage target: ≥ 90%)
 
 ## Reporting bugs
 
-Use [GitHub Issues](https://github.com/your-org/filepilot-cli/issues) with the
-bug template. For security issues, see [SECURITY.md](SECURITY.md) — do **not**
+Use [GitHub Issues](https://github.com/Jallah-lj/filepilot/issues). For security issues, see [SECURITY.md](SECURITY.md) — do **not**
 open a public issue.
 
 ## Release process (maintainers)

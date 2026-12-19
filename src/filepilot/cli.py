@@ -7,7 +7,9 @@ in the domain modules — never here.
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -41,7 +43,7 @@ from filepilot.operations import (
     list_transactions,
     undo_transaction,
 )
-from filepilot.organizer import build_plan
+from filepilot.organizer import build_plan, count_categories
 from filepilot.reporting import (
     render_duplicates_table,
     render_plan,
@@ -60,6 +62,7 @@ app = typer.Typer(
 )
 
 console = Console()
+err_console = Console(stderr=True)
 
 
 @contextmanager
@@ -68,7 +71,7 @@ def cli_errors() -> Iterator[None]:
     try:
         yield
     except FilePilotError as exc:
-        console.print(f"[bold red]error:[/bold red] {escape(str(exc))}")
+        err_console.print(f"[bold red]error:[/bold red] {escape(str(exc))}")
         raise typer.Exit(code=exc.exit_code) from exc
 
 
@@ -102,11 +105,13 @@ def scan(
 
         if json_out:
             result = scan_directory(path, exclude_dirs=excludes, include_hidden=hidden)
-            typer.echo(result.model_dump_json(indent=2))
+            result.by_category = count_categories(result, config)
+            typer.echo(scan_to_json(result))
             return
 
         with console.status("Scanning..."):
             result = scan_directory(path, exclude_dirs=excludes, include_hidden=hidden)
+            result.by_category = count_categories(result, config)
         console.print(render_scan_table(result))
 
 
@@ -135,6 +140,7 @@ def report(
 
         with console.status("Scanning..."):
             result = scan_directory(path, exclude_dirs=excludes, include_hidden=hidden)
+            result.by_category = count_categories(result, config)
 
         if output is not None:
             if fmt == "table":
@@ -320,6 +326,12 @@ def undo(
             console.print(
                 f"[dim]Removed {report.dirs_removed} empty folder(s) created by FilePilot.[/dim]"
             )
+        if report.conflicts or report.failed:
+            console.print(
+                "Fix the cause, then run: [bold]filepilot undo "
+                f"--transaction {report.transaction_id}[/bold]"
+            )
+            raise typer.Exit(code=1)
         console.print(f"[dim]Transaction {report.transaction_id} marked undone.[/dim]")
 
 
@@ -370,4 +382,9 @@ def config(
 
 def main() -> None:
     """Console-script entry point for the ``filepilot`` command."""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            # Redirected output on Windows uses a legacy code page; a file name it
+            # cannot encode must not crash the command.
+            stream.reconfigure(errors="replace")
     app()

@@ -46,7 +46,8 @@ def find_duplicates(
 
     Files smaller than *min_size* bytes are ignored (default 1, which also
     skips zero-byte files). Files are grouped by size first; only files that
-    share a size are hashed, so large trees stay fast.
+    share a size are hashed, so large trees stay fast. Symlinks are ignored:
+    they take no space of their own, so they are never reclaimable copies.
 
     Args:
         on_progress: called after each hash with ``(completed, total)`` where
@@ -61,7 +62,9 @@ def find_duplicates(
         raise ValueError(f"min_size must be >= 0, got {min_size}")
 
     result = scan(path, exclude_dirs=exclude_dirs, include_hidden=include_hidden)
-    candidates = [entry for entry in result.files if min_size <= entry.size]
+    candidates = [
+        entry for entry in result.files if not entry.is_symlink and min_size <= entry.size
+    ]
 
     by_size: dict[int, list[FileEntry]] = defaultdict(list)
     for entry in candidates:

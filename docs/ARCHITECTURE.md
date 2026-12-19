@@ -1,8 +1,7 @@
 # FilePilot CLI — Architecture & Implementation Roadmap
 
-> Status: M0–M5 implemented (all seven commands working, tests green);
-> M6–M7 = hardening, docs, and release preparation (this document is the
-> canonical design reference).
+> Status: M0–M6 implemented; M7 (publishing 0.1.0) is pending. This document
+> is the canonical design reference.
 > Decision log: distribution name settled as `filepilot-cli` (see §9, D4).
 
 ## 1. Overview
@@ -52,7 +51,8 @@ filepilot/                        # repo root
 │   ├── test_duplicates.py
 │   ├── test_operations.py
 │   ├── test_configuration.py
-│   └── test_reporting.py
+│   ├── test_reporting.py
+│   └── test_safety.py            # crash recovery, links, self-protection
 ├── docs/
 │   ├── ARCHITECTURE.md           # this file (canonical copy lives at repo root docs/)
 │   └── USAGE.md
@@ -60,10 +60,9 @@ filepilot/                        # repo root
 │   ├── filepilot.toml            # annotated example config
 │   └── demo-tree/                # tiny fixture tree for screenshots
 └── .github/
-    ├── workflows/
-    │   ├── ci.yml                # lint + typecheck + test matrix + build
-    │   └── release.yml           # tag → build → TestPyPI/PyPI trusted publishing
-    └── PULL_REQUEST_TEMPLATE.md
+    └── workflows/
+        ├── ci.yml                # lint + typecheck + test matrix + build
+        └── release.yml           # tag → build → TestPyPI/PyPI trusted publishing
 ```
 
 ## 3. Data flow
@@ -140,7 +139,7 @@ filepilot config    [init|show|path|validate]
 filepilot version
 ```
 
-Every command supports `--help` with examples. Global `--verbose/--quiet`.
+Every command supports `--help`.
 
 ## 7. Configuration schema (TOML)
 
@@ -177,7 +176,7 @@ Defaults ship built-in; user config deep-merges over them.
 - **Coverage gate**: `--cov=filepilot --cov-fail-under=90` in CI.
 - **Lint/format**: Ruff (`check` + `format`). **Types**: mypy `--strict` on
   `src/`.
-- **CI matrix**: Ubuntu / macOS / Windows × Python 3.11 / 3.12 / 3.13.
+- **CI matrix**: Ubuntu / macOS / Windows × Python 3.11 / 3.12 / 3.13 / 3.14.
 - **Release validation**: `python -m build` → `twine check` → install wheel in
   a *clean* venv → exercise every command → TestPyPI dry run before PyPI.
 

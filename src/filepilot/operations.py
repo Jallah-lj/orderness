@@ -7,9 +7,12 @@ Safety model (write-ahead journal):
 1. A manifest listing every planned move is written *before* the first move.
 2. Each move is a ``shutil.move`` (metadata-preserving, cross-device safe)
    to a collision-checked destination — nothing is ever overwritten.
+   The journal is re-written first whenever reality departs from the plan
+   (a folder was created, or a destination had to be renamed).
 3. Per-file ``OSError`` failures are recorded and skipped; an *unexpected*
    failure rolls back all completed moves and re-raises.
-4. ``undo_transaction`` reverses a committed transaction, inferring state
+4. ``undo_transaction`` reverses a transaction (even one cut short by a
+   crash or power loss), inferring state
    from the disk so a stale manifest can never cause data loss: a file that
    reoccupied its original path is never overwritten (conflict, left alone).
 """
@@ -28,9 +31,13 @@ from pydantic import BaseModel, ValidationError
 from filepilot.configuration import filepilot_home
 from filepilot.exceptions import OperationError, UndoError
 from filepilot.organizer import MovePlan
+from filepilot.utils import path_exists
 
 EntryStatus = Literal["planned", "done", "failed", "undone"]
 ManifestState = Literal["in_progress", "committed", "partial", "rolled_back", "undone"]
+
+# "in_progress" on disk means the process died before it could finish.
+_UNDOABLE_STATES = frozenset({"committed", "partial", "in_progress"})
 
 
 class TransactionEntry(BaseModel):
@@ -95,39 +102,43 @@ def _new_manifest(root: Path) -> TransactionManifest:
 
 def _move_one(entry: TransactionEntry, manifest: TransactionManifest) -> None:
     """Perform a single planned move with fresh collision checks."""
-    if not entry.src.exists():
+    if not path_exists(entry.src):
         entry.status = "failed"
         entry.error = "source no longer exists"
         return
 
     dest = entry.dest
     counter = 0
-    while dest.exists():
+    while path_exists(dest):
         counter += 1
         dest = entry.dest.with_name(f"{entry.dest.stem} ({counter}){entry.dest.suffix}")
 
     try:
         parent = dest.parent
+        changed = dest != entry.dest
         if not parent.exists():
             parent.mkdir(parents=True, exist_ok=True)
             if parent not in manifest.created_dirs:
                 manifest.created_dirs.append(parent)
+                changed = True
         elif not parent.is_dir():
             raise OSError(f"destination parent is not a directory: {parent}")
+        entry.dest = dest
+        if changed:
+            _save(manifest)  # the journal must know the real destination first
         shutil.move(str(entry.src), str(dest))
     except OSError as exc:
         entry.status = "failed"
         entry.error = str(exc)
         return
 
-    entry.dest = dest
     entry.status = "done"
 
 
-def _rollback(completed: list[TransactionEntry], manifest: TransactionManifest) -> None:
+def _rollback(attempted: list[TransactionEntry], manifest: TransactionManifest) -> None:
     """Best-effort restore of already-completed moves (reverse order)."""
-    for entry in reversed(completed):
-        if entry.dest.exists() and not entry.src.exists():
+    for entry in reversed(attempted):
+        if path_exists(entry.dest) and not path_exists(entry.src):
             try:
                 shutil.move(str(entry.dest), str(entry.src))
                 entry.status = "planned"
@@ -161,16 +172,18 @@ def execute(
     _save(manifest)  # write-ahead: journal exists before the first move
 
     total = len(manifest.entries)
-    completed: list[TransactionEntry] = []
+    attempted: list[TransactionEntry] = []
     try:
         for index, entry in enumerate(manifest.entries, start=1):
+            # Recorded up front: an interrupt may land between move and status.
+            attempted.append(entry)
             _move_one(entry, manifest)
-            if entry.status == "done":
-                completed.append(entry)
+            if entry.status == "failed":
+                attempted.pop()
             if on_move is not None:
                 on_move(index, total)
     except BaseException:
-        _rollback(completed, manifest)
+        _rollback(attempted, manifest)
         manifest.state = "rolled_back"
         with suppress(OperationError):
             _save(manifest)  # never mask the original error
@@ -203,7 +216,7 @@ def list_transactions() -> list[TransactionManifest]:
 def latest_undoable() -> TransactionManifest | None:
     """The newest transaction in a state that can be undone, if any."""
     for manifest in list_transactions():
-        if manifest.state in {"committed", "partial"}:
+        if manifest.state in _UNDOABLE_STATES:
             return manifest
     return None
 
@@ -223,41 +236,62 @@ def get_transaction(txn_id: str) -> TransactionManifest:
 
 
 def undo_transaction(manifest: TransactionManifest) -> UndoReport:
-    """Reverse a committed transaction, never overwriting reoccupied paths."""
+    """Reverse a transaction, never overwriting reoccupied paths.
+
+    Files that could not be restored (conflict or error) keep the transaction
+    undoable, so the undo can be repeated once the cause is fixed.
+    """
     if manifest.state == "undone":
         raise UndoError(f"transaction {manifest.id} is already undone")
-    if manifest.state not in {"committed", "partial"}:
+    if manifest.state not in _UNDOABLE_STATES:
         raise UndoError(f"cannot undo transaction {manifest.id} in state {manifest.state!r}")
 
     report = UndoReport(transaction_id=manifest.id)
+    interrupted = manifest.state == "in_progress"
 
-    for entry in reversed(manifest.entries):
-        if entry.status != "done":
-            report.skipped += 1
-            continue
-        if entry.src.exists():
-            # Something reoccupied the original path — never overwrite it.
-            report.conflicts += 1
-            continue
-        if not entry.dest.exists():
-            report.missing += 1
-            continue
-        try:
-            shutil.move(str(entry.dest), str(entry.src))
-        except OSError as exc:
-            entry.error = f"undo failed: {exc}"
-            report.failed += 1
-        else:
-            entry.status = "undone"
-            report.restored += 1
+    try:
+        for entry in reversed(manifest.entries):
+            # After a crash, finished moves may still be journaled as "planned".
+            moved = entry.status == "done" or (
+                interrupted and entry.status == "planned" and not path_exists(entry.src)
+            )
+            if not moved:
+                report.skipped += 1
+            else:
+                _undo_one(entry, report)
 
-    for directory in reversed(manifest.created_dirs):
-        try:
-            directory.rmdir()
-        except OSError:
-            continue  # non-empty or already gone — leave it alone
-        report.dirs_removed += 1
+        for directory in reversed(manifest.created_dirs):
+            try:
+                directory.rmdir()
+            except OSError:
+                continue  # non-empty or already gone — leave it alone
+            report.dirs_removed += 1
 
-    manifest.state = "undone"
-    _save(manifest)
+        manifest.state = "partial" if report.conflicts or report.failed else "undone"
+    finally:
+        _save(manifest)  # keep progress even if the undo itself is interrupted
     return report
+
+
+def _undo_one(entry: TransactionEntry, report: UndoReport) -> None:
+    """Move one file back to where it came from, if that is safe."""
+    if not path_exists(entry.dest):
+        report.missing += 1
+        return
+    if path_exists(entry.src):
+        # Something reoccupied the original path — never overwrite it.
+        entry.status = "done"
+        report.conflicts += 1
+        return
+    try:
+        # The emptied source folder may have been deleted since.
+        entry.src.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(entry.dest), str(entry.src))
+    except OSError as exc:
+        entry.status = "done"
+        entry.error = f"undo failed: {exc}"
+        report.failed += 1
+    else:
+        entry.status = "undone"
+        entry.error = None
+        report.restored += 1

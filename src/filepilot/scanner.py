@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import os
+import stat as stat_module
 from collections import Counter
 from collections.abc import Collection
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from filepilot.utils import validate_directory
+from filepilot.utils import is_link, validate_directory
 
 
 class FileEntry(BaseModel):
@@ -21,6 +22,7 @@ class FileEntry(BaseModel):
     size: int
     mtime: float
     extension: str  # lowercased suffix, "" when the file has none
+    is_symlink: bool = False
 
 
 class ScanResult(BaseModel):
@@ -55,6 +57,7 @@ def _entry_from_stat(path: Path, stat: os.stat_result) -> FileEntry:
         size=stat.st_size,
         mtime=stat.st_mtime,
         extension=path.suffix.lower(),
+        is_symlink=stat_module.S_ISLNK(stat.st_mode),
     )
 
 
@@ -67,6 +70,7 @@ def scan(
     """Scan *path* recursively and return a :class:`ScanResult`.
 
     * Symlinks are recorded as files but never followed (loop safety).
+    * Windows directory junctions are skipped: they lead outside the tree.
     * Hidden entries (leading ``.``) are skipped unless *include_hidden*.
     * Directory names in *exclude_dirs* are skipped (case-insensitive).
     * Unreadable entries are recorded in ``errors``; the scan continues.
@@ -101,6 +105,8 @@ def scan(
                     # Record the link itself; never follow it (loop safety).
                     result.files.append(_entry_from_stat(entry, entry.lstat()))
                     continue
+                if is_link(entry):
+                    continue  # junction: never follow, never move
                 if entry.is_dir():
                     if entry.name.casefold() not in exclude:
                         stack.append(entry)

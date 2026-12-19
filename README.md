@@ -1,8 +1,8 @@
 # FilePilot CLI
 
-[![CI](https://github.com/your-org/filepilot-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/filepilot-cli/actions/workflows/ci.yml)
+[![CI](https://github.com/Jallah-lj/filepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Jallah-lj/filepilot/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Jallah-lj/filepilot/blob/main/LICENSE)
 
 **FilePilot CLI** organizes messy folders for you — safely. It scans directories,
 files everything into categorized folders by extension and custom rules, finds
@@ -134,7 +134,8 @@ Removed 3 empty folder(s) created by FilePilot.
 | `filepilot config` | `init` / `show` / `path` / `validate` your config |
 | `filepilot version` | Print the CLI version |
 
-Run `filepilot <command> --help` for full options.
+Run `filepilot <command> --help` for full options, or see the
+[usage guide](https://github.com/Jallah-lj/filepilot/blob/main/docs/USAGE.md).
 
 ## Configuration
 
@@ -169,13 +170,13 @@ enabled = true
 3. **No silent deletes** — ever.
 4. **Every move is journaled** — a JSON transaction manifest is written
    before each move, so `filepilot undo` can always reverse the operation,
-   even after a partial failure.
+   even after a partial failure or a crash.
 
 ## Development
 
 ```bash
-git clone https://github.com/your-org/filepilot-cli.git
-cd filepilot-cli
+git clone https://github.com/Jallah-lj/filepilot.git
+cd filepilot
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
@@ -187,9 +188,9 @@ python -m build       # build sdist + wheel
 twine check dist/*    # validate metadata
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+See [CONTRIBUTING.md](https://github.com/Jallah-lj/filepilot/blob/main/CONTRIBUTING.md) for guidelines and
+[docs/ARCHITECTURE.md](https://github.com/Jallah-lj/filepilot/blob/main/docs/ARCHITECTURE.md) for the design.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/Jallah-lj/filepilot/blob/main/LICENSE).

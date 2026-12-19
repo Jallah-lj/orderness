@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 from collections import defaultdict
 
 from rich import box
@@ -55,9 +56,19 @@ def render_scan_table(result: ScanResult) -> RenderableType:
     ext_table.add_column("Size", justify="right")
     ranked = sorted(result.by_extension.items(), key=lambda kv: (-kv[1], kv[0]))
     for extension, count in ranked:
-        ext_table.add_row(extension, str(count), human_size(ext_sizes.get(extension, 0)))
+        ext_table.add_row(escape(extension), str(count), human_size(ext_sizes.get(extension, 0)))
 
-    parts: list[RenderableType] = [summary, ext_table]
+    parts: list[RenderableType] = [summary]
+
+    if result.by_category:
+        categories = Table(title="By category", box=box.SIMPLE, title_justify="left")
+        categories.add_column("Category", style="cyan")
+        categories.add_column("Count", justify="right")
+        for category, count in result.by_category.items():
+            categories.add_row(escape(category), str(count))
+        parts.append(categories)
+
+    parts.append(ext_table)
 
     if result.empty_dirs:
         empty = Table(
@@ -117,6 +128,12 @@ def scan_to_markdown(result: ScanResult) -> str:
         f"- **Empty directories:** {len(result.empty_dirs)}",
         f"- **Errors:** {len(result.errors)}",
         "",
+    ]
+    if result.by_category:
+        lines += ["## Categories", "", "| Category | Count |", "| --- | ---: |"]
+        lines += [f"| {category} | {count} |" for category, count in result.by_category.items()]
+        lines.append("")
+    lines += [
         "## Extensions",
         "",
         "| Extension | Count | Size |",
@@ -140,7 +157,8 @@ def scan_to_markdown(result: ScanResult) -> str:
 
 def scan_to_json(result: ScanResult) -> str:
     """Serialize a scan result as pretty-printed JSON."""
-    return result.model_dump_json(indent=2)
+    # ASCII-escaped so redirected output survives legacy Windows code pages.
+    return json.dumps(result.model_dump(mode="json"), indent=2)
 
 
 def render_plan(plan: MovePlan) -> RenderableType:
@@ -152,7 +170,7 @@ def render_plan(plan: MovePlan) -> RenderableType:
         )
 
     table = Table(
-        title=f"Organize plan — {plan.root} ({len(plan.actions)} move(s))",
+        title=f"Organize plan — {escape(str(plan.root))} ({len(plan.actions)} move(s))",
         box=box.SIMPLE,
         title_justify="left",
     )
@@ -161,8 +179,8 @@ def render_plan(plan: MovePlan) -> RenderableType:
     table.add_column("Note", style="yellow", no_wrap=True)
     for action in plan.actions:
         table.add_row(
-            relative_display(action.src, plan.root),
-            relative_display(action.dest, plan.root),
+            escape(relative_display(action.src, plan.root)),
+            escape(relative_display(action.dest, plan.root)),
             "renamed (collision)" if action.renamed else "",
         )
 

@@ -108,7 +108,7 @@ class TestCaseSensitivity:
 class TestRelativeDisplay:
     def test_inside_root(self, tmp_path: Path) -> None:
         child = tmp_path / "sub" / "file.txt"
-        assert relative_display(child, tmp_path) == "sub/file.txt"
+        assert relative_display(child, tmp_path) == str(Path("sub") / "file.txt")
 
     def test_outside_root(self, tmp_path: Path) -> None:
         other = Path("/elsewhere/file.txt")

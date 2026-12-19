@@ -255,11 +255,12 @@ class TestUndo:
         (transactions_dir() / "junk.json").write_text("{not json", encoding="utf-8")
         assert list_transactions() == []
 
-    def test_undo_state_guard_rejects_in_progress(self, tmp_path: Path, fp_home: Path) -> None:
+    def test_undo_state_guard_rejects_rolled_back(self, tmp_path: Path, fp_home: Path) -> None:
         from filepilot.operations import _new_manifest, _save
 
         root = tmp_path.resolve()
         manifest = _new_manifest(root)
+        manifest.state = "rolled_back"
         _save(manifest)
         with pytest.raises(UndoError, match="state"):
             undo_transaction(manifest)

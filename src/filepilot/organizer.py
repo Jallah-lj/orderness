@@ -7,15 +7,17 @@ scanner. All mutation happens in :mod:`filepilot.operations`.
 from __future__ import annotations
 
 import fnmatch
+from collections import Counter
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from filepilot.configuration import AppConfig, OrgRule
-from filepilot.scanner import scan
-from filepilot.utils import validate_directory
+from filepilot.configuration import AppConfig, OrgRule, filepilot_home
+from filepilot.exceptions import PathValidationError
+from filepilot.scanner import ScanResult, scan
+from filepilot.utils import path_exists, validate_directory
 
 
 class MoveAction(BaseModel):
@@ -68,6 +70,13 @@ class Classifier:
         return self.ext_map.get(path.suffix.lower(), self.other_folder)
 
 
+def count_categories(result: ScanResult, config: AppConfig) -> dict[str, int]:
+    """Count scanned files per destination category, most common first."""
+    classifier = Classifier.from_config(config)
+    counts = Counter(classifier.classify(entry.path) for entry in result.files)
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
+
+
 def _claim_dest(dest: Path, claimed: set[str]) -> tuple[Path, bool]:
     """Pick a free destination, renaming with `` (n)`` on collision.
 
@@ -76,7 +85,7 @@ def _claim_dest(dest: Path, claimed: set[str]) -> tuple[Path, bool]:
     """
     candidate = dest
     counter = 0
-    while str(candidate).casefold() in claimed or candidate.exists():
+    while str(candidate).casefold() in claimed or path_exists(candidate):
         counter += 1
         candidate = dest.with_name(f"{dest.stem} ({counter}){dest.suffix}")
     claimed.add(str(candidate).casefold())
@@ -100,17 +109,24 @@ def build_plan(
     * Collisions (same target name, or target exists on disk) are renamed
       with `` (n)`` — never overwritten.
     * Hidden files and excluded directories follow the scanner's rules.
+    * FilePilot's own home (config and undo journals) is never organized.
 
     Raises:
-        PathValidationError: if *path* is not a valid directory.
+        PathValidationError: if *path* is not a valid directory, or is inside
+            FilePilot's own home directory.
     """
     root = validate_directory(path, label="organize target")
+    home = filepilot_home().resolve()
+    if root.is_relative_to(home):
+        raise PathValidationError(f"refusing to organize FilePilot's own data: {root}")
     scan_result = scan(root, exclude_dirs=exclude_dirs, include_hidden=include_hidden)
     classifier = Classifier.from_config(config)
     plan = MovePlan(root=root)
     claimed: set[str] = set()
 
     for entry in sorted(scan_result.files, key=lambda item: str(item.path)):
+        if entry.path.is_relative_to(home):
+            continue
         category = classifier.classify(entry.path)
         parent = entry.path.parent
         # Already organized? Direct child of root inside its category folder.

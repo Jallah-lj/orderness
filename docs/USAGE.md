@@ -1,45 +1,88 @@
 # Usage guide
 
-> Full guide lands in milestone M6; this is the command reference skeleton.
+## Conventions
 
-## Global conventions
+- Every command accepts `--help`.
+- `organize` and `undo` ask before moving anything; pass `--yes` (`-y`) to skip
+  the prompt.
+- Errors are written to stderr, so `--json` output can be piped safely.
+- Exit codes: `0` success · `1` runtime error, declined prompt, or files that
+  could not be moved or restored · `2` usage error · `3` configuration error.
 
-- Every command accepts `--help` with examples.
-- Destructive operations prompt for confirmation; pass `--yes` to skip.
-- `--dry-run` prints the complete plan without touching the filesystem.
-- Exit codes: `0` success · `1` runtime error · `2` usage error · `3` config error.
+`scan`, `report`, `duplicates`, and `organize` all take:
 
-## Commands
+| Option | Meaning |
+|---|---|
+| `--exclude NAME`, `-e NAME` | Skip directories with this name (repeatable) |
+| `--include-hidden` | Include names starting with `.` |
 
-### `filepilot organize PATH`
+Excluded names add to `general.exclude_dirs` from your configuration. Symlinks
+and Windows junctions are never followed.
 
-Move files into categorized folders according to configuration rules.
+## `filepilot organize PATH`
 
-### `filepilot scan PATH`
+Moves files into category folders directly under `PATH`. Nested files are
+flattened: `PATH/trip/a.jpg` becomes `PATH/Images/a.jpg`. Files already in their
+category folder stay put, so running it twice is harmless.
 
-Recursive scan: file counts, total size, per-category breakdown, empty
-directories.
+```bash
+filepilot organize ~/Downloads --dry-run   # show the plan, move nothing
+filepilot organize ~/Downloads             # show the plan, ask, then move
+```
 
-### `filepilot duplicates PATH`
+If a name is taken, the file is renamed (`report (1).pdf`). Filesystem roots and
+FilePilot's own data directory are refused.
 
-Group identical files by SHA-256 (size-prefiltered for speed).
+## `filepilot undo`
 
-### `filepilot report PATH`
+Reverses the most recent `organize` run.
 
-Detailed report in `table`, `markdown`, or `json` format; `-o FILE` writes to
-disk.
+```bash
+filepilot undo --list                  # show history
+filepilot undo                         # reverse the newest run
+filepilot undo --transaction 20261219  # an ID, or any unique prefix
+```
 
-### `filepilot undo`
+- A run cut short by a crash is listed as `in_progress` and can be undone.
+- If something now occupies a file's original path, that file is left where it
+  is and the command exits `1`. Move the blocking file away and undo again.
 
-Reverse the most recent transaction, or a specific one via
-`--transaction ID`. `--list` shows available transactions.
+## `filepilot scan PATH`
 
-### `filepilot config`
+Shows file count, total size, counts per category and extension, empty
+directories, and unreadable paths. `--json` prints the full result, including
+every file.
 
-`init` writes a starter `~/.filepilot/config.toml` · `show` prints the
-effective (merged) configuration · `path` prints the config file location ·
-`validate` checks the file for errors.
+## `filepilot report PATH`
 
-### `filepilot version`
+The same data as a document: `--format table`, `markdown`, or `json`. Use
+`-o FILE` to write it to disk; an existing file there is replaced.
 
-Print the CLI version.
+## `filepilot duplicates PATH`
+
+Lists files with identical content (compared by size, then SHA-256). It never
+deletes anything. `--min-size BYTES` ignores smaller files; `--json` prints the
+groups.
+
+## `filepilot config [ACTION]`
+
+| Action | Effect |
+|---|---|
+| `show` (default) | Print the effective configuration |
+| `init` | Write a starter file (`--force` to overwrite) |
+| `path` | Print which file is used |
+| `validate` | Check the file for errors |
+
+`--file FILE` targets a specific file. Otherwise the first match wins:
+
+1. `$FILEPILOT_CONFIG`
+2. `./.filepilot.toml`
+3. `~/.filepilot/config.toml` (`$FILEPILOT_HOME/config.toml` if set)
+
+Keys under `[general]` are merged over the defaults. `[[categories]]` and
+`[[rules]]` replace the defaults, so list every category you want to keep. See
+[`examples/filepilot.toml`](../examples/filepilot.toml).
+
+## `filepilot version`
+
+Prints the version.

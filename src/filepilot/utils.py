@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -70,6 +72,24 @@ def file_hash(
     except OSError as exc:
         raise ReadError(f"cannot read {path}: {exc}") from exc
     return digest.hexdigest()
+
+
+def path_exists(path: Path) -> bool:
+    """Whether anything occupies *path*, including a dangling symlink.
+
+    ``Path.exists`` follows links and reports ``False`` for broken ones, which
+    would make an occupied destination look free.
+    """
+    return os.path.lexists(path)
+
+
+def is_link(path: Path) -> bool:
+    """Whether *path* is a symlink or a Windows directory junction."""
+    if path.is_symlink():
+        return True
+    if sys.platform != "win32":
+        return False
+    return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
 
 
 def is_case_insensitive_fs(path: Path) -> bool:

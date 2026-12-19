@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20
+
 ### Added
 
 - **`filepilot organize PATH`** — flatten files into categorized folders
@@ -14,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `--dry-run` previews, interactive confirmation, collision-safe renaming
   (`name (1).ext`), and custom rules from configuration.
 - **`filepilot scan PATH`** — recursive scan: file counts, sizes,
-  per-extension breakdown, empty-directory detection, `--json` output.
+  per-category and per-extension breakdown, empty-directory detection, `--json` output.
 - **`filepilot duplicates PATH`** — true duplicate detection: size prefilter
   then SHA-256 hashing only where it matters, with progress indicators.
 - **`filepilot report PATH`** — detailed reports as table, Markdown, or JSON
@@ -27,11 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   configuration (`~/.filepilot/config.toml`, project `.filepilot.toml`,
   `FILEPILOT_CONFIG`, `FILEPILOT_HOME`).
 - **`filepilot version`**.
+- Crash recovery: an organize run cut short by a crash or power loss can still
+  be undone, and an undo blocked by a conflict can be repeated.
 - Safety guarantees: no silent overwrites, no silent deletes, permission
-  errors reported per file without aborting the run, filesystem roots refused.
+  errors reported per file without aborting the run, filesystem roots and
+  FilePilot's own data refused, symlinks and junctions never followed.
 - Quality infrastructure: Ruff (lint + format), mypy `--strict`, pytest with a
   ≥ 90% coverage gate, GitHub Actions CI matrix (Ubuntu/macOS/Windows ×
-  Python 3.11–3.13), build validation, and a trusted-publishing release
+  Python 3.11–3.14), build validation, and a trusted-publishing release
   workflow (TestPyPI → PyPI).
 
-<!-- ### Added / Changed / Fixed / Removed go here per release. -->
+[Unreleased]: https://github.com/Jallah-lj/filepilot/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Jallah-lj/filepilot/releases/tag/v0.1.0

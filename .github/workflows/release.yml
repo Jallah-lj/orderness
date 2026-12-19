@@ -6,9 +6,9 @@ name: Release
 # Setup required once per repository:
 #   1. Create "testpypi" and "pypi" GitHub environments.
 #   2. On https://test.pypi.org manage → add a pending publisher:
-#        owner: <your-org>  repo: filepilot-cli  workflow: release.yml  env: testpypi
+#        owner: Jallah-lj  repo: filepilot  workflow: release.yml  env: testpypi
 #   3. On https://pypi.org project "filepilot-cli" → pending publisher:
-#        owner: <your-org>  repo: filepilot-cli  workflow: release.yml  env: pypi
+#        owner: Jallah-lj  repo: filepilot  workflow: release.yml  env: pypi
 #      (add required reviewers to the "pypi" environment for manual approval).
 
 on:

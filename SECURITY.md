@@ -12,7 +12,7 @@
 FilePilot operates directly on your files, so we take safety seriously.
 
 - **Do not open a public GitHub issue for security vulnerabilities.**
-- Prefer [GitHub Private Vulnerability Reporting](https://github.com/your-org/filepilot-cli/security/advisories/new)
+- Prefer [GitHub Private Vulnerability Reporting](https://github.com/Jallah-lj/filepilot/security/advisories/new)
   on this repository.
 - If that is unavailable, email the maintainers via the contact listed on the
   repository's GitHub profile with the subject line `[SECURITY] filepilot-cli`.

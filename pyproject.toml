@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: System :: Filesystems",
     "Topic :: Utilities",
     "Typing :: Typed",
@@ -46,11 +47,11 @@ dev = [
 filepilot = "filepilot.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/your-org/filepilot-cli"
-Documentation = "https://github.com/your-org/filepilot-cli#readme"
-Repository = "https://github.com/your-org/filepilot-cli"
-Issues = "https://github.com/your-org/filepilot-cli/issues"
-Changelog = "https://github.com/your-org/filepilot-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Jallah-lj/filepilot"
+Documentation = "https://github.com/Jallah-lj/filepilot#readme"
+Repository = "https://github.com/Jallah-lj/filepilot"
+Issues = "https://github.com/Jallah-lj/filepilot/issues"
+Changelog = "https://github.com/Jallah-lj/filepilot/blob/main/CHANGELOG.md"
 
 # ---------------------------------------------------------------------------
 # Tooling configuration
