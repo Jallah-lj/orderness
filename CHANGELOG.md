@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Quality infrastructure: Ruff (lint + format), mypy `--strict`, pytest with a
   ≥ 90% coverage gate, GitHub Actions CI matrix (Ubuntu/macOS/Windows ×
   Python 3.11–3.14), build validation, and a trusted-publishing release
-  workflow (TestPyPI → PyPI).
+  workflow.
 
 [Unreleased]: https://github.com/Jallah-lj/filepilot/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Jallah-lj/filepilot/releases/tag/v0.1.0

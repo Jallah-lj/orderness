@@ -1,15 +1,11 @@
 name: Release
 
-# Builds the package on every version tag, publishes to TestPyPI first,
-# then to PyPI via PyPA Trusted Publishing (no long-lived tokens).
+# Builds the package on every version tag and publishes it to PyPI via
+# Trusted Publishing (no long-lived tokens).
 #
-# Setup required once per repository:
-#   1. Create "testpypi" and "pypi" GitHub environments.
-#   2. On https://test.pypi.org manage → add a pending publisher:
-#        owner: Jallah-lj  repo: filepilot  workflow: release.yml  env: testpypi
-#   3. On https://pypi.org project "filepilot-cli" → pending publisher:
-#        owner: Jallah-lj  repo: filepilot  workflow: release.yml  env: pypi
-#      (add required reviewers to the "pypi" environment for manual approval).
+# PyPI publisher settings: owner Jallah-lj, repo filepilot,
+# workflow release.yml, environment pypi. Add required reviewers to the
+# "pypi" GitHub environment to approve each release by hand.
 
 on:
   push:
@@ -38,26 +34,9 @@ jobs:
           name: dist
           path: dist/
 
-  publish-testpypi:
-    name: Publish to TestPyPI
-    needs: build
-    runs-on: ubuntu-latest
-    environment: testpypi
-    permissions:
-      id-token: write # trusted publishing
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - name: Publish (TestPyPI)
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-
   publish-pypi:
     name: Publish to PyPI
-    needs: publish-testpypi
+    needs: build
     runs-on: ubuntu-latest
     environment: pypi # add required reviewers for manual approval
     permissions:

@@ -53,5 +53,4 @@ open a public issue.
 ## Release process (maintainers)
 
 1. Update `CHANGELOG.md` and `src/filepilot/__init__.py` version.
-2. Tag `vX.Y.Z` — CI builds and publishes via PyPA trusted publishing
-   (TestPyPI rehearsal first for minor/major releases).
+2. Tag `vX.Y.Z` — CI builds and publishes to PyPI via trusted publishing.

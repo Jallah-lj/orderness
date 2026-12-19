@@ -62,7 +62,7 @@ filepilot/                        # repo root
 └── .github/
     └── workflows/
         ├── ci.yml                # lint + typecheck + test matrix + build
-        └── release.yml           # tag → build → TestPyPI/PyPI trusted publishing
+        └── release.yml           # tag → build → PyPI trusted publishing
 ```
 
 ## 3. Data flow
@@ -178,7 +178,7 @@ Defaults ship built-in; user config deep-merges over them.
   `src/`.
 - **CI matrix**: Ubuntu / macOS / Windows × Python 3.11 / 3.12 / 3.13 / 3.14.
 - **Release validation**: `python -m build` → `twine check` → install wheel in
-  a *clean* venv → exercise every command → TestPyPI dry run before PyPI.
+  a *clean* venv → exercise every command.
 
 ## 9. Decision log
 
@@ -191,7 +191,7 @@ Defaults ship built-in; user config deep-merges over them.
 | D5 | Undo storage: `~/.filepilot/transactions/<uuid>.json`, newest-first; `FILEPILOT_HOME` env override | ✅ decided |
 | D6 | Config write: `tomli-w` (tiny, pure-Python) rather than hand-rolled TOML emission | ✅ decided |
 | D7 | Duplicate detection: size prefilter → SHA-256 only within size groups | ✅ decided |
-| D8 | No auto-publish: release.yml uses PyPA **trusted publishing** on `v*` tags; TestPyPI rehearsal first | ✅ decided |
+| D8 | No auto-publish: release.yml uses PyPA **trusted publishing** on `v*` tags | ✅ decided |
 | D9 | **Organize mode: flatten into root category folders** (user decision 2026-12-19). Category folders are created directly under the target root; nested structure is not preserved; files already in their category folder are skipped, which makes organize idempotent | ✅ decided |
 
 ## 10. Roadmap (milestones & acceptance gates)
@@ -205,7 +205,7 @@ Defaults ship built-in; user config deep-merges over them.
 | **M4** | `organizer.py`, `operations.py` — plan building, dry-run, collision handling, manifest, undo | TDD suite green: collisions, undo, permission errors, mid-run rollback |
 | **M5** | Full CLI wiring: all 7 commands, progress bars, confirmations, exit codes | `CliRunner` tests green for every command |
 | **M6** | Hardening: coverage ≥ 90%, README with terminal demos, docs complete | full suite + coverage gate green |
-| **M7** | Release: build, twine check, clean-venv install, TestPyPI, trusted-publishing workflow, tag v0.1.0 | verified install + every command works in clean venv |
+| **M7** | Release: build, twine check, clean-venv install, trusted-publishing workflow, tag v0.1.0 | verified install + every command works in clean venv |
 
 Each milestone lands with its tests; the suite is run after every milestone.
 Never a big-bang untested codebase.
