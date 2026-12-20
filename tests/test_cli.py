@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from filepilot import __version__
-from filepilot.cli import app
+from orderness import __version__
+from orderness.cli import app
 
 runner = CliRunner()
 
@@ -25,7 +25,7 @@ class TestVersion:
         # and `no_args_is_help=True`.
         result = runner.invoke(app, [])
         assert result.exit_code == 2
-        assert "filepilot" in result.output.lower()
+        assert "orderness" in result.output.lower()
 
 
 class TestScanCommand:
@@ -59,7 +59,7 @@ class TestScanCommand:
     def test_scan_bad_config_exits_3(
         self, sample_tree: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("FILEPILOT_CONFIG", str(sample_tree / "no-such-config.toml"))
+        monkeypatch.setenv("ORDERNESS_CONFIG", str(sample_tree / "no-such-config.toml"))
         result = runner.invoke(app, ["scan", str(sample_tree)])
         assert result.exit_code == 3
         assert "config" in result.output.lower()
@@ -69,7 +69,7 @@ class TestReportCommand:
     def test_report_markdown(self, sample_tree: Path) -> None:
         result = runner.invoke(app, ["report", str(sample_tree), "--format", "markdown"])
         assert result.exit_code == 0
-        assert "# FilePilot scan report" in result.output
+        assert "# Orderness scan report" in result.output
 
     def test_report_json(self, sample_tree: Path) -> None:
         result = runner.invoke(app, ["report", str(sample_tree), "--format", "json"])

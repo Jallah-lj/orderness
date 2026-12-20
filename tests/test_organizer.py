@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from filepilot.configuration import AppConfig, OrgRule, default_config
-from filepilot.organizer import Classifier, MovePlan, build_plan
+from orderness.configuration import AppConfig, OrgRule, default_config
+from orderness.organizer import Classifier, MovePlan, build_plan
 
 
 def _config_with_rule(rule: OrgRule) -> AppConfig:

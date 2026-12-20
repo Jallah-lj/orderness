@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from filepilot.exceptions import PathValidationError, ReadError
+from orderness.exceptions import PathValidationError, ReadError
 
 _HASH_CHUNK_SIZE = 1024 * 1024  # 1 MiB
 _UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
@@ -40,7 +40,7 @@ def validate_directory(path: Path, *, label: str = "path") -> Path:
 
     Raises:
         PathValidationError: if the path does not exist, is not a directory,
-            or is a filesystem root (FilePilot refuses to operate on roots).
+            or is a filesystem root (Orderness refuses to operate on roots).
     """
     expanded = path.expanduser()
     if not expanded.exists():
@@ -113,10 +113,10 @@ def is_case_insensitive_fs(path: Path) -> bool:
     if sys.platform in {"win32", "darwin"}:
         return True
     try:
-        with tempfile.TemporaryDirectory(dir=path, prefix=".filepilot-probe-") as tmp:
+        with tempfile.TemporaryDirectory(dir=path, prefix=".orderness-probe-") as tmp:
             base = Path(tmp)
-            (base / "filepilot-probe").touch()
-            return (base / "FILEPILOT-PROBE").exists()
+            (base / "orderness-probe").touch()
+            return (base / "ORDERNESS-PROBE").exists()
     except OSError:
         return False
 

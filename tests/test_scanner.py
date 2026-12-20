@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from filepilot.exceptions import PathValidationError
-from filepilot.scanner import scan
+from orderness.exceptions import PathValidationError
+from orderness.scanner import scan
 
 _permission_unavailable = os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0)
 

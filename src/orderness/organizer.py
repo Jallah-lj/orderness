@@ -1,7 +1,7 @@
 """Organization planning: classification and move plans (pure — no side effects).
 
 This module never touches the filesystem beyond reading directories via the
-scanner. All mutation happens in :mod:`filepilot.operations`.
+scanner. All mutation happens in :mod:`orderness.operations`.
 """
 
 from __future__ import annotations
@@ -14,10 +14,10 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from filepilot.configuration import AppConfig, OrgRule, filepilot_home
-from filepilot.exceptions import PathValidationError
-from filepilot.scanner import ScanResult, scan
-from filepilot.utils import path_exists, validate_directory
+from orderness.configuration import AppConfig, OrgRule, orderness_home
+from orderness.exceptions import PathValidationError
+from orderness.scanner import ScanResult, scan
+from orderness.utils import path_exists, validate_directory
 
 
 class MoveAction(BaseModel):
@@ -30,7 +30,7 @@ class MoveAction(BaseModel):
 
 
 class MovePlan(BaseModel):
-    """The complete set of moves FilePilot intends to perform."""
+    """The complete set of moves Orderness intends to perform."""
 
     root: Path
     actions: list[MoveAction] = Field(default_factory=list)
@@ -109,16 +109,16 @@ def build_plan(
     * Collisions (same target name, or target exists on disk) are renamed
       with `` (n)`` — never overwritten.
     * Hidden files and excluded directories follow the scanner's rules.
-    * FilePilot's own home (config and undo journals) is never organized.
+    * Orderness's own home (config and undo journals) is never organized.
 
     Raises:
         PathValidationError: if *path* is not a valid directory, or is inside
-            FilePilot's own home directory.
+            Orderness's own home directory.
     """
     root = validate_directory(path, label="organize target")
-    home = filepilot_home().resolve()
+    home = orderness_home().resolve()
     if root.is_relative_to(home):
-        raise PathValidationError(f"refusing to organize FilePilot's own data: {root}")
+        raise PathValidationError(f"refusing to organize Orderness's own data: {root}")
     scan_result = scan(root, exclude_dirs=exclude_dirs, include_hidden=include_hidden)
     classifier = Classifier.from_config(config)
     plan = MovePlan(root=root)

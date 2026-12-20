@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from filepilot.exceptions import (
+from orderness.exceptions import (
     CollisionError,
     ConfigError,
-    FilePilotError,
+    OrdernessError,
     OperationError,
     PathValidationError,
     PlanError,
@@ -24,11 +24,11 @@ def test_all_errors_derive_from_base() -> None:
         OperationError,
         UndoError,
     ):
-        assert issubclass(exc_type, FilePilotError)
+        assert issubclass(exc_type, OrdernessError)
 
 
 def test_exit_codes() -> None:
-    assert FilePilotError.exit_code == 1
+    assert OrdernessError.exit_code == 1
     assert ConfigError.exit_code == 3
     assert PathValidationError.exit_code == 1
     assert OperationError.exit_code == 1
@@ -37,5 +37,5 @@ def test_exit_codes() -> None:
 def test_errors_are_catchable_with_context() -> None:
     try:
         raise ConfigError("bad config")
-    except FilePilotError as exc:
+    except OrdernessError as exc:
         assert "bad config" in str(exc)

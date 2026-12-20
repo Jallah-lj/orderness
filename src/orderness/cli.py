@@ -1,4 +1,4 @@
-"""FilePilot command-line interface.
+"""Orderness command-line interface.
 
 Commands are deliberately thin: they parse arguments, load configuration,
 call into the domain modules, and render output. All filesystem work happens
@@ -26,25 +26,25 @@ from rich.progress import (
     TimeElapsedColumn,
 )
 
-from filepilot import __version__
-from filepilot.configuration import (
+from orderness import __version__
+from orderness.configuration import (
     config_init,
     config_to_toml,
     default_config_path,
     find_config_file,
     load_config,
 )
-from filepilot.duplicates import find_duplicates
-from filepilot.exceptions import FilePilotError, OperationError, UndoError
-from filepilot.operations import (
+from orderness.duplicates import find_duplicates
+from orderness.exceptions import OrdernessError, OperationError, UndoError
+from orderness.operations import (
     execute,
     get_transaction,
     latest_undoable,
     list_transactions,
     undo_transaction,
 )
-from filepilot.organizer import build_plan, count_categories
-from filepilot.reporting import (
+from orderness.organizer import build_plan, count_categories
+from orderness.reporting import (
     render_duplicates_table,
     render_plan,
     render_scan_table,
@@ -53,10 +53,10 @@ from filepilot.reporting import (
     scan_to_json,
     scan_to_markdown,
 )
-from filepilot.scanner import scan as scan_directory
+from orderness.scanner import scan as scan_directory
 
 app = typer.Typer(
-    help="FilePilot — intelligent file organization & management.",
+    help="Orderness — intelligent file organization & management.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -67,10 +67,10 @@ err_console = Console(stderr=True)
 
 @contextmanager
 def cli_errors() -> Iterator[None]:
-    """Map :class:`FilePilotError` to a clean message + documented exit code."""
+    """Map :class:`OrdernessError` to a clean message + documented exit code."""
     try:
         yield
-    except FilePilotError as exc:
+    except OrdernessError as exc:
         err_console.print(f"[bold red]error:[/bold red] {escape(str(exc))}")
         raise typer.Exit(code=exc.exit_code) from exc
 
@@ -82,8 +82,8 @@ def _root() -> None:
 
 @app.command()
 def version() -> None:
-    """Print the FilePilot CLI version."""
-    typer.echo(f"filepilot-cli {__version__}")
+    """Print the Orderness version."""
+    typer.echo(f"orderness {__version__}")
 
 
 @app.command()
@@ -280,7 +280,7 @@ def organize(
                 console.print(f"  [red]•[/red] {detail}")
         console.print(
             f"[green]Moved {moved} file(s).[/green] "
-            f"Transaction [bold]{manifest.id}[/bold] — undo with: [bold]filepilot undo[/bold]"
+            f"Transaction [bold]{manifest.id}[/bold] — undo with: [bold]orderness undo[/bold]"
         )
         if failed:
             raise typer.Exit(code=1)
@@ -324,11 +324,11 @@ def undo(
             console.print(f"[red]{report.failed} file(s) could not be restored.[/red]")
         if report.dirs_removed:
             console.print(
-                f"[dim]Removed {report.dirs_removed} empty folder(s) created by FilePilot.[/dim]"
+                f"[dim]Removed {report.dirs_removed} empty folder(s) created by Orderness.[/dim]"
             )
         if report.conflicts or report.failed:
             console.print(
-                "Fix the cause, then run: [bold]filepilot undo "
+                "Fix the cause, then run: [bold]orderness undo "
                 f"--transaction {report.transaction_id}[/bold]"
             )
             raise typer.Exit(code=1)
@@ -355,7 +355,7 @@ def config(
         if action == "init":
             target = config_init(file, force=force)
             console.print(f"Wrote [bold]{escape(str(target))}[/bold]")
-            console.print("[dim]Edit it, then run `filepilot config validate`.[/dim]")
+            console.print("[dim]Edit it, then run `orderness config validate`.[/dim]")
         elif action == "path":
             source = find_config_file(file)
             if source is not None:
@@ -376,12 +376,12 @@ def config(
             if source is not None:
                 header = f"# source: {source}"
             else:
-                header = "# source: built-in defaults (run `filepilot config init` to create one)"
+                header = "# source: built-in defaults (run `orderness config init` to create one)"
             typer.echo(header + "\n" + config_to_toml(effective).rstrip("\n"))
 
 
 def main() -> None:
-    """Console-script entry point for the ``filepilot`` command."""
+    """Console-script entry point for the ``orderness`` command."""
     for stream in (sys.stdout, sys.stderr):
         if isinstance(stream, io.TextIOWrapper):
             # Redirected output on Windows uses a legacy code page; a file name it

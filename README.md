@@ -1,16 +1,15 @@
-# FilePilot CLI
+# Orderness
 
-[![CI](https://github.com/Jallah-lj/filepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Jallah-lj/filepilot/actions/workflows/ci.yml)
+[![CI](https://github.com/Jallah-lj/orderness/actions/workflows/ci.yml/badge.svg)](https://github.com/Jallah-lj/orderness/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Jallah-lj/filepilot/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Jallah-lj/orderness/blob/main/LICENSE)
 
-**FilePilot CLI** organizes messy folders for you — safely. It scans directories,
+**Orderness** organizes messy folders for you — safely. It scans directories,
 files everything into categorized folders by extension and custom rules, finds
 true duplicates by SHA-256, produces detailed reports, and can undo anything it
 did.
 
-> **Naming:** distribution name `filepilot-cli` · command name `filepilot` ·
-> import package `filepilot`.
+> Orderness was published as FilePilot (`filepilot-cli`) up to version 0.1.2.
 
 ## Features
 
@@ -32,9 +31,9 @@ did.
 ## Installation
 
 ```bash
-pip install filepilot-cli
+pip install orderness
 # or, in an isolated environment:
-pipx install filepilot-cli
+pipx install orderness
 ```
 
 Requires Python 3.11+.
@@ -43,29 +42,29 @@ Requires Python 3.11+.
 
 ```bash
 # Preview what would happen — touches nothing
-filepilot organize ~/Downloads --dry-run
+orderness organize ~/Downloads --dry-run
 
 # Organize for real (asks for confirmation first)
-filepilot organize ~/Downloads
+orderness organize ~/Downloads
 
 # Inspect a directory tree
-filepilot scan ~/Downloads
+orderness scan ~/Downloads
 
 # Find true duplicates (SHA-256)
-filepilot duplicates ~/Downloads
+orderness duplicates ~/Downloads
 
 # Generate a report
-filepilot report ~/Downloads --format markdown -o report.md
+orderness report ~/Downloads --format markdown -o report.md
 
 # Undo the last organize run
-filepilot undo
+orderness undo
 ```
 
 ## Example session
 
 ```console
-$ filepilot scan ~/messy-folder
-FilePilot scan — /tmp/tt
+$ orderness scan ~/messy-folder
+Orderness scan — /tmp/tt
 
   Files                   6
   Total size          485 B
@@ -83,7 +82,7 @@ By extension
 ```
 
 ```console
-$ filepilot organize ~/messy-folder --dry-run
+$ orderness organize ~/messy-folder --dry-run
 Organize plan — /tmp/tt (6 move(s))
 
   From                 To                             Note
@@ -99,7 +98,7 @@ Dry run — no files were moved.
 ```
 
 ```console
-$ filepilot duplicates ~/messy-folder
+$ orderness duplicates ~/messy-folder
 1 duplicate group(s) — 70 B reclaimable
 
   #   Size   Copies   Files
@@ -111,37 +110,37 @@ $ filepilot duplicates ~/messy-folder
 Real moves ask first, print a transaction id, and stay reversible:
 
 ```console
-$ filepilot organize ~/messy-folder
+$ orderness organize ~/messy-folder
 …
 Move 6 file(s)? y
-Moved 6 file(s). Transaction 20261219T142231184213 — undo with: filepilot undo
+Moved 6 file(s). Transaction 20261219T142231184213 — undo with: orderness undo
 
-$ filepilot undo
+$ orderness undo
 Undo transaction 20261219T142231184213 (6 move(s))? y
 Restored 6 file(s).
-Removed 3 empty folder(s) created by FilePilot.
+Removed 3 empty folder(s) created by Orderness.
 ```
 
 ## Commands
 
 | Command | Description |
 |---|---|
-| `filepilot organize PATH` | Categorize files into folders (supports `--dry-run`) |
-| `filepilot scan PATH` | Recursive scan: counts, sizes, empty directories |
-| `filepilot duplicates PATH` | Find duplicate files by SHA-256 |
-| `filepilot report PATH` | Detailed report (table / markdown / JSON) |
-| `filepilot undo` | Reverse the last (or a selected) organize transaction |
-| `filepilot config` | `init` / `show` / `path` / `validate` your config |
-| `filepilot version` | Print the CLI version |
+| `orderness organize PATH` | Categorize files into folders (supports `--dry-run`) |
+| `orderness scan PATH` | Recursive scan: counts, sizes, empty directories |
+| `orderness duplicates PATH` | Find duplicate files by SHA-256 |
+| `orderness report PATH` | Detailed report (table / markdown / JSON) |
+| `orderness undo` | Reverse the last (or a selected) organize transaction |
+| `orderness config` | `init` / `show` / `path` / `validate` your config |
+| `orderness version` | Print the CLI version |
 
-Run `filepilot <command> --help` for full options, or see the
-[usage guide](https://github.com/Jallah-lj/filepilot/blob/main/docs/USAGE.md).
+Run `orderness <command> --help` for full options, or see the
+[usage guide](https://github.com/Jallah-lj/orderness/blob/main/docs/USAGE.md).
 
 ## Configuration
 
-FilePilot reads `~/.filepilot/config.toml` (create it with
-`filepilot config init`). A project-local `.filepilot.toml` and the
-`FILEPILOT_CONFIG` environment variable are also supported.
+Orderness reads `~/.orderness/config.toml` (create it with
+`orderness config init`). A project-local `.orderness.toml` and the
+`ORDERNESS_CONFIG` environment variable are also supported.
 
 ```toml
 [general]
@@ -163,20 +162,20 @@ enabled = true
 
 ## Safety model
 
-1. **Plan first, execute second** — FilePilot builds a complete move plan
+1. **Plan first, execute second** — Orderness builds a complete move plan
    before touching anything. `--dry-run` prints that plan and stops.
 2. **No silent overwrites** — collisions are renamed (`report (1).pdf`),
    never replaced.
 3. **No silent deletes** — ever.
 4. **Every move is journaled** — a JSON transaction manifest is written
-   before each move, so `filepilot undo` can always reverse the operation,
+   before each move, so `orderness undo` can always reverse the operation,
    even after a partial failure or a crash.
 
 ## Development
 
 ```bash
-git clone https://github.com/Jallah-lj/filepilot.git
-cd filepilot
+git clone https://github.com/Jallah-lj/orderness.git
+cd orderness
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
@@ -188,9 +187,9 @@ python -m build       # build sdist + wheel
 twine check dist/*    # validate metadata
 ```
 
-See [CONTRIBUTING.md](https://github.com/Jallah-lj/filepilot/blob/main/CONTRIBUTING.md) for guidelines and
-[docs/ARCHITECTURE.md](https://github.com/Jallah-lj/filepilot/blob/main/docs/ARCHITECTURE.md) for the design.
+See [CONTRIBUTING.md](https://github.com/Jallah-lj/orderness/blob/main/CONTRIBUTING.md) for guidelines and
+[docs/ARCHITECTURE.md](https://github.com/Jallah-lj/orderness/blob/main/docs/ARCHITECTURE.md) for the design.
 
 ## License
 
-MIT — see [LICENSE](https://github.com/Jallah-lj/filepilot/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/Jallah-lj/orderness/blob/main/LICENSE).

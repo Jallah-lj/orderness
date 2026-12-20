@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from filepilot.cli import app
-from filepilot.configuration import default_config
-from filepilot.duplicates import find_duplicates
-from filepilot.exceptions import PathValidationError
-from filepilot.operations import (
+from orderness.cli import app
+from orderness.configuration import default_config
+from orderness.duplicates import find_duplicates
+from orderness.exceptions import PathValidationError
+from orderness.operations import (
     TransactionManifest,
     execute,
     latest_undoable,
@@ -24,9 +24,9 @@ from filepilot.operations import (
     transactions_dir,
     undo_transaction,
 )
-from filepilot.organizer import MovePlan, build_plan
-from filepilot.reporting import render_plan, renderable_to_text
-from filepilot.scanner import scan
+from orderness.organizer import MovePlan, build_plan
+from orderness.reporting import render_plan, renderable_to_text
+from orderness.scanner import scan
 
 runner = CliRunner()
 
@@ -57,7 +57,7 @@ def _crash_after_moves(
         return result
 
     with monkeypatch.context() as patch:
-        patch.setattr("filepilot.operations.shutil.move", spy)
+        patch.setattr("orderness.operations.shutil.move", spy)
         manifest = execute(plan)
     path = transactions_dir() / f"{manifest.id}.json"
     path.write_text(journal["text"], encoding="utf-8")
@@ -112,7 +112,7 @@ class TestCrashRecovery:
                 raise KeyboardInterrupt
             return result
 
-        monkeypatch.setattr("filepilot.operations.shutil.move", interrupt)
+        monkeypatch.setattr("orderness.operations.shutil.move", interrupt)
         with pytest.raises(KeyboardInterrupt):
             execute(build_plan(root, default_config()))
 
@@ -204,17 +204,17 @@ class TestOwnData:
     def test_refuses_to_organize_home(self, fp_home: Path) -> None:
         transactions_dir().mkdir()
         for target in (fp_home, transactions_dir()):
-            with pytest.raises(PathValidationError, match="FilePilot's own data"):
+            with pytest.raises(PathValidationError, match="Orderness's own data"):
                 build_plan(target, default_config())
 
     def test_home_inside_target_is_left_alone(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        home = tmp_path / ".filepilot"
+        home = tmp_path / ".orderness"
         home.mkdir()
         (home / "config.toml").write_text("", encoding="utf-8")
         (tmp_path / "a.png").write_text("a", encoding="utf-8")
-        monkeypatch.setenv("FILEPILOT_HOME", str(home))
+        monkeypatch.setenv("ORDERNESS_HOME", str(home))
         plan = build_plan(tmp_path, default_config(), include_hidden=True)
         assert [action.src.name for action in plan.actions] == ["a.png"]
 
@@ -240,7 +240,7 @@ class TestOutput:
 
     def test_unencodable_names_do_not_crash(self, tmp_path: Path) -> None:
         (tmp_path / "snow-\u2603.txt").write_text("x", encoding="utf-8")
-        code = "from filepilot.cli import main; main()"
+        code = "from orderness.cli import main; main()"
         for extra in ([], ["--json"]):
             done = subprocess.run(
                 [sys.executable, "-X", "utf8=0", "-c", code, "scan", str(tmp_path), *extra],

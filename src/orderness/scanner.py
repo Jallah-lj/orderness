@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from filepilot.utils import is_hidden, is_link, validate_directory
+from orderness.utils import is_hidden, is_link, validate_directory
 
 
 class FileEntry(BaseModel):

@@ -4,18 +4,18 @@
 
 | Version | Supported |
 |---|---|
-| 0.1.x | ✅ latest release |
-| < 0.1  | ❌ pre-release |
+| 0.2.x | ✅ latest release |
+| < 0.2  | ❌ published as `filepilot-cli` |
 
 ## Reporting a vulnerability
 
-FilePilot operates directly on your files, so we take safety seriously.
+Orderness operates directly on your files, so we take safety seriously.
 
 - **Do not open a public GitHub issue for security vulnerabilities.**
-- Prefer [GitHub Private Vulnerability Reporting](https://github.com/Jallah-lj/filepilot/security/advisories/new)
+- Prefer [GitHub Private Vulnerability Reporting](https://github.com/Jallah-lj/orderness/security/advisories/new)
   on this repository.
 - If that is unavailable, email the maintainers via the contact listed on the
-  repository's GitHub profile with the subject line `[SECURITY] filepilot-cli`.
+  repository's GitHub profile with the subject line `[SECURITY] orderness`.
 
 Please include:
 
@@ -25,7 +25,7 @@ Please include:
 
 ## What we consider in scope
 
-- Any path where FilePilot could delete, overwrite, or corrupt user data
+- Any path where Orderness could delete, overwrite, or corrupt user data
   without explicit confirmation.
 - Path traversal or symlink handling flaws.
 - Command injection or unsafe shell use (there should be none).

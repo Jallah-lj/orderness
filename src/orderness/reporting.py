@@ -12,11 +12,11 @@ from rich.markup import escape
 from rich.table import Table
 from rich.text import Text
 
-from filepilot.duplicates import DuplicateGroup
-from filepilot.operations import TransactionManifest
-from filepilot.organizer import MovePlan
-from filepilot.scanner import ScanResult
-from filepilot.utils import human_size, relative_display
+from orderness.duplicates import DuplicateGroup
+from orderness.operations import TransactionManifest
+from orderness.organizer import MovePlan
+from orderness.scanner import ScanResult
+from orderness.utils import human_size, relative_display
 
 
 def renderable_to_text(renderable: RenderableType, *, width: int = 100) -> str:
@@ -35,9 +35,9 @@ def _extension_sizes(result: ScanResult) -> dict[str, int]:
 
 
 def render_scan_table(result: ScanResult) -> RenderableType:
-    """Build the Rich renderable shown by ``filepilot scan`` / ``report``."""
+    """Build the Rich renderable shown by ``orderness scan`` / ``report``."""
     summary = Table(
-        title=f"FilePilot scan — {escape(str(result.root))}",
+        title=f"Orderness scan — {escape(str(result.root))}",
         show_header=False,
         box=box.SIMPLE,
         title_justify="left",
@@ -96,7 +96,7 @@ def render_scan_table(result: ScanResult) -> RenderableType:
 
 
 def render_duplicates_table(groups: list[DuplicateGroup]) -> RenderableType:
-    """Build the Rich renderable shown by ``filepilot duplicates``."""
+    """Build the Rich renderable shown by ``orderness duplicates``."""
     if not groups:
         return Text("No duplicate files found.", style="green")
 
@@ -120,7 +120,7 @@ def scan_to_markdown(result: ScanResult) -> str:
     """Serialize a scan result as a Markdown document."""
     ext_sizes = _extension_sizes(result)
     lines = [
-        "# FilePilot scan report",
+        "# Orderness scan report",
         "",
         f"- **Root:** `{result.root}`",
         f"- **Files:** {result.file_count}",

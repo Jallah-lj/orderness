@@ -41,7 +41,7 @@ def dup_tree(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def fp_home(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Isolated FILEPILOT_HOME (transactions + config) outside the test tree."""
-    home = tmp_path_factory.mktemp("filepilot-home")
-    monkeypatch.setenv("FILEPILOT_HOME", str(home))
+    """Isolated ORDERNESS_HOME (transactions + config) outside the test tree."""
+    home = tmp_path_factory.mktemp("orderness-home")
+    monkeypatch.setenv("ORDERNESS_HOME", str(home))
     return home

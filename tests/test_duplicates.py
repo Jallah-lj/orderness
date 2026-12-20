@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from filepilot.duplicates import DuplicateGroup, find_duplicates
+from orderness.duplicates import DuplicateGroup, find_duplicates
 
 
 class TestFindDuplicates:

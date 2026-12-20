@@ -2,20 +2,20 @@
 
 ## demo-tree
 
-A tiny messy folder for trying FilePilot without touching your real files:
+A tiny messy folder for trying Orderness without touching your real files:
 
 ```bash
-filepilot scan examples/demo-tree
-filepilot organize examples/demo-tree --dry-run
-filepilot duplicates examples/demo-tree
-filepilot organize examples/demo-tree        # then: filepilot undo
+orderness scan examples/demo-tree
+orderness organize examples/demo-tree --dry-run
+orderness duplicates examples/demo-tree
+orderness organize examples/demo-tree        # then: orderness undo
 ```
 
 `notes.txt` and `clone-of-notes.txt` are byte-identical, so `duplicates`
 finds exactly one group.
 
-## filepilot.toml
+## orderness.toml
 
 Annotated example configuration covering `[general]`, `[[categories]]`, and
-`[[rules]]`. Copy it to `~/.filepilot/config.toml` or start from scratch with
-`filepilot config init`.
+`[[rules]]`. Copy it to `~/.orderness/config.toml` or start from scratch with
+`orderness config init`.

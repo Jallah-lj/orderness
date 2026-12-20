@@ -1,5 +1,5 @@
-# Annotated example FilePilot configuration.
-# Copy to ~/.filepilot/config.toml (or run: filepilot config init)
+# Annotated example Orderness configuration.
+# Copy to ~/.orderness/config.toml (or run: orderness config init)
 
 [general]
 # Directories never scanned or organized.

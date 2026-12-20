@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from filepilot.configuration import (
+from orderness.configuration import (
     AppConfig,
     Category,
     config_init,
@@ -16,7 +16,7 @@ from filepilot.configuration import (
     load_config,
     to_toml_data,
 )
-from filepilot.exceptions import ConfigError
+from orderness.exceptions import ConfigError
 
 
 class TestDefaults:
@@ -82,18 +82,18 @@ class TestLoading:
     def test_no_config_file_uses_defaults(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.chdir(tmp_path)  # no ./.filepilot.toml
-        monkeypatch.setenv("FILEPILOT_HOME", str(tmp_path / "home"))
-        monkeypatch.delenv("FILEPILOT_CONFIG", raising=False)
+        monkeypatch.chdir(tmp_path)  # no ./.orderness.toml
+        monkeypatch.setenv("ORDERNESS_HOME", str(tmp_path / "home"))
+        monkeypatch.delenv("ORDERNESS_CONFIG", raising=False)
         config = load_config()
         assert config == default_config()
 
     def test_loads_project_config(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(tmp_path)
-        monkeypatch.delenv("FILEPILOT_CONFIG", raising=False)
+        monkeypatch.delenv("ORDERNESS_CONFIG", raising=False)
         (tmp_path / "home").mkdir()
-        monkeypatch.setenv("FILEPILOT_HOME", str(tmp_path / "home"))
-        (tmp_path / ".filepilot.toml").write_text(
+        monkeypatch.setenv("ORDERNESS_HOME", str(tmp_path / "home"))
+        (tmp_path / ".orderness.toml").write_text(
             """
 [general]
 include_hidden = true
@@ -140,7 +140,7 @@ extensions = [".log"]
     def test_env_var_config(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         target = tmp_path / "env.toml"
         target.write_text("[general]\nother_folder = 'Bin'\n", encoding="utf-8")
-        monkeypatch.setenv("FILEPILOT_CONFIG", str(target))
+        monkeypatch.setenv("ORDERNESS_CONFIG", str(target))
         assert load_config().general.other_folder == "Bin"
 
     def test_rules_replaced_and_validated(self, tmp_path: Path) -> None:
@@ -167,21 +167,21 @@ class TestDiscovery:
         explicit.write_text("", encoding="utf-8")
         env_file = tmp_path / "env.toml"
         env_file.write_text("", encoding="utf-8")
-        monkeypatch.setenv("FILEPILOT_CONFIG", str(env_file))
+        monkeypatch.setenv("ORDERNESS_CONFIG", str(env_file))
         assert find_config_file(explicit) == explicit
 
     def test_returns_none_when_nothing_exists(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.chdir(tmp_path)
-        monkeypatch.delenv("FILEPILOT_CONFIG", raising=False)
-        monkeypatch.setenv("FILEPILOT_HOME", str(tmp_path / "home"))
+        monkeypatch.delenv("ORDERNESS_CONFIG", raising=False)
+        monkeypatch.setenv("ORDERNESS_HOME", str(tmp_path / "home"))
         assert find_config_file() is None
 
-    def test_default_path_uses_filepilot_home(
+    def test_default_path_uses_orderness_home(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("FILEPILOT_HOME", str(tmp_path / "fp"))
+        monkeypatch.setenv("ORDERNESS_HOME", str(tmp_path / "fp"))
         assert default_config_path() == tmp_path / "fp" / "config.toml"
 
 

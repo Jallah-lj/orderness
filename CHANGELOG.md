@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
+### Changed
+
+- **Renamed from FilePilot to Orderness.** Install `orderness` instead of
+  `filepilot-cli`, and run `orderness` instead of `filepilot`.
+- Settings and undo history now live in `~/.orderness/`, project settings in
+  `.orderness.toml`, and the environment variables are `ORDERNESS_HOME` and
+  `ORDERNESS_CONFIG`. Data from FilePilot is not carried over: undo any
+  FilePilot runs you want reversed before switching, and copy
+  `~/.filepilot/config.toml` across if you customized it.
+
 ## [0.1.2] - 2026-12-20
 
 ### Fixed
@@ -52,7 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Python 3.11–3.14), build validation, and a trusted-publishing release
   workflow.
 
-[Unreleased]: https://github.com/Jallah-lj/filepilot/compare/v0.1.2...HEAD
-[0.1.2]: https://github.com/Jallah-lj/filepilot/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/Jallah-lj/filepilot/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/Jallah-lj/filepilot/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Jallah-lj/orderness/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Jallah-lj/orderness/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/Jallah-lj/orderness/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/Jallah-lj/orderness/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/Jallah-lj/orderness/releases/tag/v0.1.0

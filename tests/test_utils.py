@@ -1,4 +1,4 @@
-"""Tests for shared helpers in :mod:`filepilot.utils`."""
+"""Tests for shared helpers in :mod:`orderness.utils`."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from filepilot.exceptions import PathValidationError, ReadError
-from filepilot.utils import (
+from orderness.exceptions import PathValidationError, ReadError
+from orderness.utils import (
     file_hash,
     human_size,
     is_case_insensitive_fs,

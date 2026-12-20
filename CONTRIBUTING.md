@@ -1,4 +1,4 @@
-# Contributing to FilePilot CLI
+# Contributing to Orderness
 
 Thanks for your interest in contributing! This document explains the workflow
 and quality bar for changes.
@@ -6,8 +6,8 @@ and quality bar for changes.
 ## Development setup
 
 ```bash
-git clone https://github.com/Jallah-lj/filepilot.git
-cd filepilot
+git clone https://github.com/Jallah-lj/orderness.git
+cd orderness
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
@@ -47,10 +47,10 @@ pytest                  # tests (coverage target: ≥ 90%)
 
 ## Reporting bugs
 
-Use [GitHub Issues](https://github.com/Jallah-lj/filepilot/issues). For security issues, see [SECURITY.md](SECURITY.md) — do **not**
+Use [GitHub Issues](https://github.com/Jallah-lj/orderness/issues). For security issues, see [SECURITY.md](SECURITY.md) — do **not**
 open a public issue.
 
 ## Release process (maintainers)
 
-1. Update `CHANGELOG.md` and `src/filepilot/__init__.py` version.
+1. Update `CHANGELOG.md` and `src/orderness/__init__.py` version.
 2. Tag `vX.Y.Z` — CI builds and publishes to PyPI via trusted publishing.

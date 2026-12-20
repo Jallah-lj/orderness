@@ -19,52 +19,52 @@
 Excluded names add to `general.exclude_dirs` from your configuration. Symlinks
 and Windows junctions are never followed.
 
-## `filepilot organize PATH`
+## `orderness organize PATH`
 
 Moves files into category folders directly under `PATH`. Nested files are
 flattened: `PATH/trip/a.jpg` becomes `PATH/Images/a.jpg`. Files already in their
 category folder stay put, so running it twice is harmless.
 
 ```bash
-filepilot organize ~/Downloads --dry-run   # show the plan, move nothing
-filepilot organize ~/Downloads             # show the plan, ask, then move
+orderness organize ~/Downloads --dry-run   # show the plan, move nothing
+orderness organize ~/Downloads             # show the plan, ask, then move
 ```
 
 If a name is taken, the file is renamed (`report (1).pdf`). Filesystem roots and
-FilePilot's own data directory are refused.
+Orderness's own data directory are refused.
 
-## `filepilot undo`
+## `orderness undo`
 
 Reverses the most recent `organize` run.
 
 ```bash
-filepilot undo --list                  # show history
-filepilot undo                         # reverse the newest run
-filepilot undo --transaction 20261219  # an ID, or any unique prefix
+orderness undo --list                  # show history
+orderness undo                         # reverse the newest run
+orderness undo --transaction 20261219  # an ID, or any unique prefix
 ```
 
 - A run cut short by a crash is listed as `in_progress` and can be undone.
 - If something now occupies a file's original path, that file is left where it
   is and the command exits `1`. Move the blocking file away and undo again.
 
-## `filepilot scan PATH`
+## `orderness scan PATH`
 
 Shows file count, total size, counts per category and extension, empty
 directories, and unreadable paths. `--json` prints the full result, including
 every file.
 
-## `filepilot report PATH`
+## `orderness report PATH`
 
 The same data as a document: `--format table`, `markdown`, or `json`. Use
 `-o FILE` to write it to disk; an existing file there is replaced.
 
-## `filepilot duplicates PATH`
+## `orderness duplicates PATH`
 
 Lists files with identical content (compared by size, then SHA-256). It never
 deletes anything. `--min-size BYTES` ignores smaller files; `--json` prints the
 groups.
 
-## `filepilot config [ACTION]`
+## `orderness config [ACTION]`
 
 | Action | Effect |
 |---|---|
@@ -75,14 +75,14 @@ groups.
 
 `--file FILE` targets a specific file. Otherwise the first match wins:
 
-1. `$FILEPILOT_CONFIG`
-2. `./.filepilot.toml`
-3. `~/.filepilot/config.toml` (`$FILEPILOT_HOME/config.toml` if set)
+1. `$ORDERNESS_CONFIG`
+2. `./.orderness.toml`
+3. `~/.orderness/config.toml` (`$ORDERNESS_HOME/config.toml` if set)
 
 Keys under `[general]` are merged over the defaults. `[[categories]]` and
 `[[rules]]` replace the defaults, so list every category you want to keep. See
-[`examples/filepilot.toml`](../examples/filepilot.toml).
+[`examples/orderness.toml`](../examples/orderness.toml).
 
-## `filepilot version`
+## `orderness version`
 
 Prints the version.

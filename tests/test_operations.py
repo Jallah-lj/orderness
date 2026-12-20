@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from filepilot.configuration import default_config
-from filepilot.exceptions import UndoError
-from filepilot.operations import (
+from orderness.configuration import default_config
+from orderness.exceptions import UndoError
+from orderness.operations import (
     execute,
     get_transaction,
     latest_undoable,
@@ -19,7 +19,7 @@ from filepilot.operations import (
     transactions_dir,
     undo_transaction,
 )
-from filepilot.organizer import MovePlan, build_plan
+from orderness.organizer import MovePlan, build_plan
 
 _permission_unavailable = os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0)
 
@@ -136,7 +136,7 @@ class TestExecute:
                 raise RuntimeError("simulated crash")
             return str(real_move(str(src), str(dst), *args, **kwargs))
 
-        monkeypatch.setattr("filepilot.operations.shutil.move", flaky_move)
+        monkeypatch.setattr("orderness.operations.shutil.move", flaky_move)
 
         with pytest.raises(RuntimeError, match="simulated crash"):
             execute(plan)
@@ -256,7 +256,7 @@ class TestUndo:
         assert list_transactions() == []
 
     def test_undo_state_guard_rejects_rolled_back(self, tmp_path: Path, fp_home: Path) -> None:
-        from filepilot.operations import _new_manifest, _save
+        from orderness.operations import _new_manifest, _save
 
         root = tmp_path.resolve()
         manifest = _new_manifest(root)

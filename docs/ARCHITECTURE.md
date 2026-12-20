@@ -1,12 +1,11 @@
-# FilePilot CLI — Architecture & Implementation Roadmap
+# Orderness — Architecture & Implementation Roadmap
 
-> Status: M0–M6 implemented; M7 (publishing 0.1.0) is pending. This document
-> is the canonical design reference.
-> Decision log: distribution name settled as `filepilot-cli` (see §9, D4).
+> Status: M0–M7 complete. This document is the canonical design reference.
+> Decision log: distribution name settled as `orderness` (see §9, D4).
 
 ## 1. Overview
 
-FilePilot CLI is a cross-platform Python 3.11+ command-line tool that organizes,
+Orderness is a cross-platform Python 3.11+ command-line tool that organizes,
 scans, deduplicates, and reports on files — safely. The guiding principles are:
 
 1. **Plan/execute separation** — no filesystem mutation until a plan is built,
@@ -23,7 +22,7 @@ scans, deduplicates, and reports on files — safely. The guiding principles are
 ## 2. Package layout
 
 ```
-filepilot/                        # repo root
+orderness/                        # repo root
 ├── pyproject.toml                # Hatchling backend, PEP 621 metadata
 ├── README.md
 ├── LICENSE                       # MIT
@@ -32,7 +31,7 @@ filepilot/                        # repo root
 ├── SECURITY.md
 ├── .gitignore
 ├── src/
-│   └── filepilot/
+│   └── orderness/
 │       ├── __init__.py           # __version__, public re-exports
 │       ├── cli.py                # Typer app + commands (thin)
 │       ├── organizer.py          # classification + plan building (pure)
@@ -57,7 +56,7 @@ filepilot/                        # repo root
 │   ├── ARCHITECTURE.md           # this file (canonical copy lives at repo root docs/)
 │   └── USAGE.md
 ├── examples/
-│   ├── filepilot.toml            # annotated example config
+│   ├── orderness.toml            # annotated example config
 │   └── demo-tree/                # tiny fixture tree for screenshots
 └── .github/
     └── workflows/
@@ -76,11 +75,11 @@ user → cli.py
          └─ operations.execute(plan)
                 ├─ resolve collisions (rename, never overwrite)
                 ├─ shutil.move per action (metadata-preserving, cross-device safe)
-                ├─ write transaction manifest → ~/.filepilot/transactions/<id>.json
+                ├─ write transaction manifest → ~/.orderness/transactions/<id>.json
                 └─ on mid-run failure: roll back completed actions, report clearly
 ```
 
-`filepilot undo` reads the manifest (newest, or `--transaction ID`), reverses
+`orderness undo` reads the manifest (newest, or `--transaction ID`), reverses
 the recorded moves, and marks the manifest `undone`.
 
 ## 4. Core data models (Pydantic v2)
@@ -102,9 +101,9 @@ the recorded moves, and marks the manifest `undone`.
 - **`cli.py`** — Typer app; seven commands; maps exceptions → exit codes
   (`0` ok, `1` runtime, `2` usage/typer default, `3` config); Rich tables and
   progress bars; confirmation prompts. No business logic.
-- **`configuration.py`** — defaults + user TOML (`~/.filepilot/config.toml`,
-  overridable by `FILEPILOT_CONFIG` env var and per-project `.filepilot.toml`);
-  `tomllib` for reading, `tomli-w` for `filepilot config init`; full validation
+- **`configuration.py`** — defaults + user TOML (`~/.orderness/config.toml`,
+  overridable by `ORDERNESS_CONFIG` env var and per-project `.orderness.toml`);
+  `tomllib` for reading, `tomli-w` for `orderness config init`; full validation
   via Pydantic; `config show|init|path|validate` support.
 - **`organizer.py`** — classification chain: explicit rule match (by priority)
   → category extension map → `other`. Produces `MovePlan` only.
@@ -122,7 +121,7 @@ the recorded moves, and marks the manifest `undone`.
   manifest as `failed`); mid-run failure triggers reverse-rollforward of
   completed moves; manifest written incrementally so a crash never loses undo
   data.
-- **`exceptions.py`** — `FilePilotError` → `ConfigError`, `PathValidationError`,
+- **`exceptions.py`** — `OrdernessError` → `ConfigError`, `PathValidationError`,
   `CollisionError`, `PlanError`, `OperationError`, `UndoError`.
 - **`utils.py`** — `human_size()`, `validate_path()`, `file_hash()`
   (chunked, 1 MiB blocks), `is_case_insensitive_fs()`, stable sorting helpers.
@@ -130,13 +129,13 @@ the recorded moves, and marks the manifest `undone`.
 ## 6. CLI surface
 
 ```
-filepilot organize PATH [--dry-run] [--yes] [--exclude ...] [--include-hidden]
-filepilot scan      PATH [--exclude ...] [--json]
-filepilot duplicates PATH [--min-size SIZE] [--json]
-filepilot report    PATH [--format table|markdown|json] [-o FILE]
-filepilot undo      [--list] [--transaction ID] [--yes]
-filepilot config    [init|show|path|validate]
-filepilot version
+orderness organize PATH [--dry-run] [--yes] [--exclude ...] [--include-hidden]
+orderness scan      PATH [--exclude ...] [--json]
+orderness duplicates PATH [--min-size SIZE] [--json]
+orderness report    PATH [--format table|markdown|json] [-o FILE]
+orderness undo      [--list] [--transaction ID] [--yes]
+orderness config    [init|show|path|validate]
+orderness version
 ```
 
 Every command supports `--help`.
@@ -144,7 +143,7 @@ Every command supports `--help`.
 ## 7. Configuration schema (TOML)
 
 ```toml
-# ~/.filepilot/config.toml
+# ~/.orderness/config.toml
 [general]
 exclude_dirs = [".git", "node_modules", ".venv", "__pycache__", ".cache"]
 include_hidden = false
@@ -173,7 +172,7 @@ Defaults ship built-in; user config deep-merges over them.
   on Windows).
 - **CLI tests** via `typer.testing.CliRunner` covering happy path, `--dry-run`,
   collision scenarios, undo, bad paths, `--help`.
-- **Coverage gate**: `--cov=filepilot --cov-fail-under=90` in CI.
+- **Coverage gate**: `--cov=orderness --cov-fail-under=90` in CI.
 - **Lint/format**: Ruff (`check` + `format`). **Types**: mypy `--strict` on
   `src/`.
 - **CI matrix**: Ubuntu / macOS / Windows × Python 3.11 / 3.12 / 3.13 / 3.14.
@@ -186,9 +185,9 @@ Defaults ship built-in; user config deep-merges over them.
 |---|---|---|
 | D1 | Build backend: **Hatchling** (PEP 517/621, standards-compliant) | ✅ decided |
 | D2 | Python floor: **3.11** (gives stdlib `tomllib`) | ✅ decided |
-| D3 | Import package name: `filepilot` | ✅ decided |
-| D4 | **PyPI distribution name**: `filepilot` is TAKEN (existing unrelated project, verified 2026-12-19). Chosen: **`filepilot-cli`** (availability verified via PyPI JSON API). Import package `filepilot`, console command `filepilot` | ✅ decided |
-| D5 | Undo storage: `~/.filepilot/transactions/<uuid>.json`, newest-first; `FILEPILOT_HOME` env override | ✅ decided |
+| D3 | Import package name: `orderness` | ✅ decided |
+| D4 | **Name**: `orderness` for the distribution, import package, and command. Renamed from FilePilot (`filepilot-cli`) in 0.2.0 because many projects share that name | ✅ decided |
+| D5 | Undo storage: `~/.orderness/transactions/<uuid>.json`, newest-first; `ORDERNESS_HOME` env override | ✅ decided |
 | D6 | Config write: `tomli-w` (tiny, pure-Python) rather than hand-rolled TOML emission | ✅ decided |
 | D7 | Duplicate detection: size prefilter → SHA-256 only within size groups | ✅ decided |
 | D8 | No auto-publish: release.yml uses PyPA **trusted publishing** on `v*` tags | ✅ decided |

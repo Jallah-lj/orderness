@@ -3,7 +3,7 @@ name: Release
 # Builds the package on every version tag and publishes it to PyPI via
 # Trusted Publishing (no long-lived tokens).
 #
-# PyPI publisher settings: owner Jallah-lj, repo filepilot,
+# PyPI publisher settings: owner Jallah-lj, repo orderness,
 # workflow release.yml, environment pypi. Add required reviewers to the
 # "pypi" GitHub environment to approve each release by hand.
 

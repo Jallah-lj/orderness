@@ -1,6 +1,6 @@
 """Transactional filesystem execution: moves, manifests, rollback, undo.
 
-This is the only module in FilePilot that mutates the filesystem.
+This is the only module in Orderness that mutates the filesystem.
 
 Safety model (write-ahead journal):
 
@@ -28,10 +28,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
-from filepilot.configuration import filepilot_home
-from filepilot.exceptions import OperationError, UndoError
-from filepilot.organizer import MovePlan
-from filepilot.utils import path_exists
+from orderness.configuration import orderness_home
+from orderness.exceptions import OperationError, UndoError
+from orderness.organizer import MovePlan
+from orderness.utils import path_exists
 
 EntryStatus = Literal["planned", "done", "failed", "undone"]
 ManifestState = Literal["in_progress", "committed", "partial", "rolled_back", "undone"]
@@ -75,7 +75,7 @@ class UndoReport(BaseModel):
 
 def transactions_dir() -> Path:
     """Directory holding transaction manifests."""
-    return filepilot_home() / "transactions"
+    return orderness_home() / "transactions"
 
 
 def _manifest_path(txn_id: str) -> Path:

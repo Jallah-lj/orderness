@@ -8,8 +8,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
-from filepilot.scanner import FileEntry, scan
-from filepilot.utils import file_hash
+from orderness.scanner import FileEntry, scan
+from orderness.utils import file_hash
 
 
 class DuplicateGroup(BaseModel):

@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from filepilot.reporting import (
+from orderness.reporting import (
     render_scan_table,
     renderable_to_text,
     scan_to_json,
     scan_to_markdown,
 )
-from filepilot.scanner import scan
+from orderness.scanner import scan
 
 
 class TestTable:
@@ -37,7 +37,7 @@ class TestTable:
 class TestMarkdown:
     def test_structure(self, sample_tree: Path) -> None:
         md = scan_to_markdown(scan(sample_tree, exclude_dirs={"node_modules"}))
-        assert md.startswith("# FilePilot scan report")
+        assert md.startswith("# Orderness scan report")
         assert "- **Files:** 4" in md
         assert "| .png | 1 | 5 B |" in md
         assert "## Empty directories" in md

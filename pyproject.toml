@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "filepilot-cli"
+name = "orderness"
 dynamic = ["version"]
 description = "Intelligent file organization, scanning, and duplicate detection from your terminal"
 readme = "README.md"
@@ -44,24 +44,24 @@ dev = [
 ]
 
 [project.scripts]
-filepilot = "filepilot.cli:main"
+orderness = "orderness.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Jallah-lj/filepilot"
-Documentation = "https://github.com/Jallah-lj/filepilot#readme"
-Repository = "https://github.com/Jallah-lj/filepilot"
-Issues = "https://github.com/Jallah-lj/filepilot/issues"
-Changelog = "https://github.com/Jallah-lj/filepilot/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Jallah-lj/orderness"
+Documentation = "https://github.com/Jallah-lj/orderness#readme"
+Repository = "https://github.com/Jallah-lj/orderness"
+Issues = "https://github.com/Jallah-lj/orderness/issues"
+Changelog = "https://github.com/Jallah-lj/orderness/blob/main/CHANGELOG.md"
 
 # ---------------------------------------------------------------------------
 # Tooling configuration
 # ---------------------------------------------------------------------------
 
 [tool.hatch.version]
-path = "src/filepilot/__init__.py"
+path = "src/orderness/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/filepilot"]
+packages = ["src/orderness"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -98,7 +98,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["filepilot"]
+known-first-party = ["orderness"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -114,11 +114,11 @@ disable_error_code = ["prop-decorator"]
 
 [tool.ruff.lint.per-file-ignores]
 # Typer's declarative API is *defined* by typer.Argument/typer.Option defaults.
-"src/filepilot/cli.py" = ["B008"]
+"src/orderness/cli.py" = ["B008"]
 # pytest fixtures (fp_home, monkeypatch, ...) inject state via side effects;
 # the parameter itself is intentionally not referenced in the test body.
 "tests/*.py" = ["ARG002"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--cov=filepilot", "--cov-report=term-missing", "--cov-fail-under=90"]
+addopts = ["--cov=orderness", "--cov-report=term-missing", "--cov-fail-under=90"]

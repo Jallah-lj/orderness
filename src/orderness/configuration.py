@@ -2,10 +2,10 @@
 
 Precedence for locating the config file:
 
-1. explicit path argument (``filepilot config --file ...``)
-2. ``FILEPILOT_CONFIG`` environment variable
-3. ``./.filepilot.toml`` (project-local)
-4. ``~/.filepilot/config.toml`` (user-global; ``$FILEPILOT_HOME/config.toml``)
+1. explicit path argument (``orderness config --file ...``)
+2. ``ORDERNESS_CONFIG`` environment variable
+3. ``./.orderness.toml`` (project-local)
+4. ``~/.orderness/config.toml`` (user-global; ``$ORDERNESS_HOME/config.toml``)
 
 Merge semantics: when a top-level section (``categories``, ``rules``) is
 present in the user file it **replaces** the built-in defaults for that
@@ -22,7 +22,7 @@ from typing import Any
 import tomli_w
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from filepilot.exceptions import ConfigError
+from orderness.exceptions import ConfigError
 
 DEFAULT_EXCLUDE_DIRS = (
     ".git",
@@ -211,7 +211,7 @@ class GeneralSettings(BaseModel):
 
 
 class AppConfig(BaseModel):
-    """The full effective FilePilot configuration."""
+    """The full effective Orderness configuration."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -251,17 +251,17 @@ def default_config() -> AppConfig:
     return AppConfig()
 
 
-def filepilot_home() -> Path:
-    """Return the FilePilot home directory (``$FILEPILOT_HOME`` or ``~/.filepilot``)."""
-    env = os.environ.get("FILEPILOT_HOME")
+def orderness_home() -> Path:
+    """Return the Orderness home directory (``$ORDERNESS_HOME`` or ``~/.orderness``)."""
+    env = os.environ.get("ORDERNESS_HOME")
     if env:
         return Path(env).expanduser()
-    return Path.home() / ".filepilot"
+    return Path.home() / ".orderness"
 
 
 def default_config_path() -> Path:
     """Return the conventional user config path (whether or not it exists)."""
-    return filepilot_home() / "config.toml"
+    return orderness_home() / "config.toml"
 
 
 def find_config_file(explicit: Path | None = None) -> Path | None:
@@ -272,14 +272,14 @@ def find_config_file(explicit: Path | None = None) -> Path | None:
             raise ConfigError(f"config file not found: {explicit}")
         return candidate
 
-    env = os.environ.get("FILEPILOT_CONFIG")
+    env = os.environ.get("ORDERNESS_CONFIG")
     if env:
         candidate = Path(env).expanduser()
         if not candidate.is_file():
-            raise ConfigError(f"config file not found: {env} (FILEPILOT_CONFIG)")
+            raise ConfigError(f"config file not found: {env} (ORDERNESS_CONFIG)")
         return candidate
 
-    project = Path.cwd() / ".filepilot.toml"
+    project = Path.cwd() / ".orderness.toml"
     if project.is_file():
         return project
 
@@ -364,7 +364,7 @@ def config_to_toml(config: AppConfig) -> str:
 
 
 _CONFIG_HEADER = (
-    "# FilePilot configuration — see `filepilot config --help` and examples/filepilot.toml\n"
+    "# Orderness configuration — see `orderness config --help` and examples/orderness.toml\n"
 )
 
 
