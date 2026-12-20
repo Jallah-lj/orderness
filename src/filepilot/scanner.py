@@ -71,7 +71,8 @@ def scan(
 
     * Symlinks are recorded as files but never followed (loop safety).
     * Windows directory junctions are skipped: they lead outside the tree.
-    * Hidden entries (leading ``.`` or the Windows hidden attribute) are skipped unless *include_hidden*.
+    * Hidden entries (leading ``.`` or the Windows hidden attribute) are
+      skipped unless *include_hidden*.
     * Directory names in *exclude_dirs* are skipped (case-insensitive).
     * Unreadable entries are recorded in ``errors``; the scan continues.
     * The scan root itself is never reported as an "empty directory".
