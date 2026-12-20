@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from filepilot.utils import is_link, validate_directory
+from filepilot.utils import is_hidden, is_link, validate_directory
 
 
 class FileEntry(BaseModel):
@@ -71,7 +71,7 @@ def scan(
 
     * Symlinks are recorded as files but never followed (loop safety).
     * Windows directory junctions are skipped: they lead outside the tree.
-    * Hidden entries (leading ``.``) are skipped unless *include_hidden*.
+    * Hidden entries (leading ``.`` or the Windows hidden attribute) are skipped unless *include_hidden*.
     * Directory names in *exclude_dirs* are skipped (case-insensitive).
     * Unreadable entries are recorded in ``errors``; the scan continues.
     * The scan root itself is never reported as an "empty directory".
@@ -98,9 +98,9 @@ def scan(
             continue
 
         for entry in entries:
-            if not include_hidden and entry.name.startswith("."):
-                continue
             try:
+                if not include_hidden and is_hidden(entry):
+                    continue
                 if entry.is_symlink():
                     # Record the link itself; never follow it (loop safety).
                     result.files.append(_entry_from_stat(entry, entry.lstat()))

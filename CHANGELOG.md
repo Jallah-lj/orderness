@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
+### Fixed
+
+- Files and folders that Windows marks as hidden, such as `desktop.ini`, are now
+  skipped like dotfiles unless `--include-hidden` is given.
+
 ## [0.1.1] - 2026-12-20
 
 ### Changed
@@ -45,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Python 3.11–3.14), build validation, and a trusted-publishing release
   workflow.
 
-[Unreleased]: https://github.com/Jallah-lj/filepilot/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Jallah-lj/filepilot/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Jallah-lj/filepilot/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Jallah-lj/filepilot/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Jallah-lj/filepilot/releases/tag/v0.1.0

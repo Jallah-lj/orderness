@@ -83,6 +83,15 @@ def path_exists(path: Path) -> bool:
     return os.path.lexists(path)
 
 
+def is_hidden(path: Path) -> bool:
+    """Whether *path* is a dotfile or carries the Windows hidden attribute."""
+    if path.name.startswith("."):
+        return True
+    if sys.platform != "win32":
+        return False
+    return bool(path.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_HIDDEN)
+
+
 def is_link(path: Path) -> bool:
     """Whether *path* is a symlink or a Windows directory junction."""
     if path.is_symlink():

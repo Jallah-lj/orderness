@@ -14,7 +14,7 @@
 | Option | Meaning |
 |---|---|
 | `--exclude NAME`, `-e NAME` | Skip directories with this name (repeatable) |
-| `--include-hidden` | Include names starting with `.` |
+| `--include-hidden` | Include hidden files: names starting with `.`, and files Windows marks as hidden |
 
 Excluded names add to `general.exclude_dirs` from your configuration. Symlinks
 and Windows junctions are never followed.

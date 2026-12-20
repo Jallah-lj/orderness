@@ -184,6 +184,22 @@ class TestLinks:
         assert scan(tmp_path).files == []
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="hidden attribute is Windows-only")
+class TestWindowsHidden:
+    def test_hidden_attribute_is_respected(self, tmp_path: Path) -> None:
+        (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+        (tmp_path / "desktop.ini").write_text("x", encoding="utf-8")
+        folder = tmp_path / "secret"
+        folder.mkdir()
+        (folder / "b.txt").write_text("b", encoding="utf-8")
+        for target in (tmp_path / "desktop.ini", folder):
+            subprocess.run(["attrib", "+h", str(target)], check=True)
+
+        plan = build_plan(tmp_path, default_config())
+        assert [action.src.name for action in plan.actions] == ["a.txt"]
+        assert scan(tmp_path, include_hidden=True).file_count == 3
+
+
 class TestOwnData:
     def test_refuses_to_organize_home(self, fp_home: Path) -> None:
         transactions_dir().mkdir()
