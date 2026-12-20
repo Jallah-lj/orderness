@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "FilePilot Contributors" }]
+authors = [{ name = "Jallah" }]
 keywords = ["cli", "file-management", "organizer", "duplicates", "typer", "rich"]
 classifiers = [
     "Development Status :: 4 - Beta",
