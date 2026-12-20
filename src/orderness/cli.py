@@ -35,7 +35,7 @@ from orderness.configuration import (
     load_config,
 )
 from orderness.duplicates import find_duplicates
-from orderness.exceptions import OrdernessError, OperationError, UndoError
+from orderness.exceptions import OperationError, OrdernessError, UndoError
 from orderness.operations import (
     execute,
     get_transaction,

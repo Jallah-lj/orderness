@@ -5,8 +5,8 @@ from __future__ import annotations
 from orderness.exceptions import (
     CollisionError,
     ConfigError,
-    OrdernessError,
     OperationError,
+    OrdernessError,
     PathValidationError,
     PlanError,
     ReadError,
