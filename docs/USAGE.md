@@ -21,9 +21,12 @@ and Windows junctions are never followed.
 
 ## `orderness organize PATH`
 
-Moves files into category folders directly under `PATH`. Nested files are
-flattened: `PATH/trip/a.jpg` becomes `PATH/Images/a.jpg`. Files already in their
-category folder stay put, so running it twice is harmless.
+Moves the files directly inside `PATH` into category folders there. Subfolders
+are left alone, so projects and albums stay whole, and running it twice is
+harmless.
+
+`--recursive` (`-r`) also empties every subfolder: `PATH/trip/a.jpg` becomes
+`PATH/Images/a.jpg`. Do not use it on a folder that contains code projects.
 
 ```bash
 orderness organize ~/Downloads --dry-run   # show the plan, move nothing
@@ -61,7 +64,8 @@ The same data as a document: `--format table`, `markdown`, or `json`. Use
 ## `orderness duplicates PATH`
 
 Lists files with identical content (compared by size, then SHA-256). It never
-deletes anything. `--min-size BYTES` ignores smaller files; `--json` prints the
+deletes anything. Files it cannot read, such as ones locked by another program,
+are skipped and listed on stderr. `--min-size BYTES` ignores smaller files; `--json` prints the
 groups.
 
 ## `orderness config [ACTION]`

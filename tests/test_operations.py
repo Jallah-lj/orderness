@@ -45,7 +45,7 @@ class TestExecute:
     def test_moves_files_and_creates_dirs(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         _tree(root)
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         manifest = execute(plan)
 
         assert not (root / "a_first.png").exists()
@@ -58,7 +58,7 @@ class TestExecute:
     def test_manifest_written_before_and_after(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         _tree(root)
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         manifest = execute(plan)
 
         path = transactions_dir() / f"{manifest.id}.json"
@@ -71,7 +71,7 @@ class TestExecute:
     def test_never_overwrites_existing_file(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "a_first.png").write_bytes(b"fresh-content")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
 
         # A file appears at the planned destination between plan and execute.
         (root / "Images").mkdir()
@@ -87,7 +87,7 @@ class TestExecute:
     def test_missing_source_recorded_as_failure(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         _tree(root)
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         first = sorted(plan.actions, key=lambda a: str(a.src))[0]
         first.src.unlink()
 
@@ -110,7 +110,7 @@ class TestExecute:
         # write permission on the source directory).
         hold.chmod(0o555)
         try:
-            plan = build_plan(root, default_config())
+            plan = build_plan(root, default_config(), recursive=True)
             manifest = execute(plan)
         finally:
             hold.chmod(0o700)
@@ -127,7 +127,7 @@ class TestExecute:
         root = tmp_path.resolve()
         _tree(root)
         before = _snapshot(root)
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
 
         real_move = shutil.move
 
@@ -156,7 +156,7 @@ class TestExecute:
     def test_progress_callback_called(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         _tree(root)
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         calls: list[tuple[int, int]] = []
         execute(plan, on_move=lambda done, total: calls.append((done, total)))
         total = len(plan.actions)
@@ -169,7 +169,7 @@ class TestUndo:
         _tree(root)
         before = _snapshot(root)
 
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         execute(plan)
         assert _snapshot(root) != before  # moved
 
@@ -187,7 +187,7 @@ class TestUndo:
     def test_undo_never_overwrites_reoccupied_path(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "x.png").write_bytes(b"original")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         execute(plan)
 
         # user re-creates a file at the original path
@@ -205,7 +205,7 @@ class TestUndo:
     def test_undo_missing_dest_counted(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "x.png").write_bytes(b"original")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         execute(plan)
         (root / "Images" / "x.png").unlink()  # user deleted the moved copy
 
@@ -218,7 +218,7 @@ class TestUndo:
     def test_undo_twice_refused(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "x.png").write_bytes(b"original")
-        execute(build_plan(root, default_config()))
+        execute(build_plan(root, default_config(), recursive=True))
 
         manifest = latest_undoable()
         assert manifest is not None
@@ -230,7 +230,7 @@ class TestUndo:
     def test_get_transaction_by_prefix(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "x.png").write_bytes(b"original")
-        execute(build_plan(root, default_config()))
+        execute(build_plan(root, default_config(), recursive=True))
         full_id = list_transactions()[0].id
 
         found = get_transaction(full_id[:8])
@@ -242,9 +242,9 @@ class TestUndo:
     def test_list_transactions_newest_first(self, tmp_path: Path, fp_home: Path) -> None:
         root = tmp_path.resolve()
         (root / "x.png").write_bytes(b"original")
-        execute(build_plan(root, default_config()))
+        execute(build_plan(root, default_config(), recursive=True))
         (root / "y.png").write_bytes(b"another")
-        execute(build_plan(root, default_config()))
+        execute(build_plan(root, default_config(), recursive=True))
 
         manifests = list_transactions()
         assert len(manifests) == 2

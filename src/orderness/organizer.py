@@ -35,6 +35,7 @@ class MovePlan(BaseModel):
     root: Path
     actions: list[MoveAction] = Field(default_factory=list)
     skipped: list[str] = Field(default_factory=list)
+    untouched_dirs: list[Path] = Field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,10 @@ class Classifier:
             ext_map=ext_map,
             other_folder=config.general.other_folder,
         )
+
+    def folders(self) -> set[str]:
+        """Every folder name this classifier can send files to."""
+        return {self.other_folder, *self.ext_map.values(), *(rule.target for rule in self.rules)}
 
     def classify(self, path: Path) -> str:
         """Return the destination folder name for *path* (never ``None``)."""
@@ -98,12 +103,15 @@ def build_plan(
     *,
     exclude_dirs: Collection[str] = (),
     include_hidden: bool = False,
+    recursive: bool = False,
 ) -> MovePlan:
-    """Build the complete move plan for organizing *path* (flatten to root).
+    """Build the complete move plan for organizing *path*.
 
     Semantics:
 
-    * Files land in ``root/<Category>/<original name>`` (flatten mode).
+    * Only files directly inside *path* are moved, so projects and other
+      folders stay whole. ``recursive=True`` also flattens every subfolder.
+    * Files land in ``root/<Category>/<original name>``.
     * Files already in their category folder directly under the root are
       skipped as "already in place".
     * Collisions (same target name, or target exists on disk) are renamed
@@ -119,9 +127,19 @@ def build_plan(
     home = orderness_home().resolve()
     if root.is_relative_to(home):
         raise PathValidationError(f"refusing to organize Orderness's own data: {root}")
-    scan_result = scan(root, exclude_dirs=exclude_dirs, include_hidden=include_hidden)
+    scan_result = scan(
+        root, exclude_dirs=exclude_dirs, include_hidden=include_hidden, recursive=recursive
+    )
     classifier = Classifier.from_config(config)
-    plan = MovePlan(root=root)
+    destinations = {folder.casefold() for folder in classifier.folders()}
+    plan = MovePlan(
+        root=root,
+        untouched_dirs=[
+            folder
+            for folder in scan_result.unvisited_dirs
+            if folder.name.casefold() not in destinations and folder != home
+        ],
+    )
     claimed: set[str] = set()
 
     for entry in sorted(scan_result.files, key=lambda item: str(item.path)):

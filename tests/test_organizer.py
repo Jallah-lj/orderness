@@ -72,7 +72,7 @@ class TestClassifier:
 class TestBuildPlan:
     def test_flattens_nested_files_to_root(self, sample_tree: Path) -> None:
         root = sample_tree.resolve()
-        plan = build_plan(root, default_config(), exclude_dirs={"node_modules"})
+        plan = build_plan(root, default_config(), exclude_dirs={"node_modules"}, recursive=True)
         dests = {action.dest for action in plan.actions}
         assert root / "Images" / "a.png" in dests
         assert root / "Documents" / "b.pdf" in dests
@@ -85,7 +85,7 @@ class TestBuildPlan:
         images.mkdir()
         (images / "keep.png").write_bytes(b"png")
         (root / "loose.png").write_bytes(b"png")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         assert len(plan.actions) == 1
         assert plan.actions[0].src == root / "loose.png"
         assert any("already in Images" in line for line in plan.skipped)
@@ -94,13 +94,13 @@ class TestBuildPlan:
         root = tmp_path.resolve()
         (root / "images").mkdir()
         (root / "images" / "a.png").write_bytes(b"png")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         assert plan.actions == []
 
     def test_extensionless_goes_to_other(self, tmp_path: Path) -> None:
         root = tmp_path.resolve()
         (root / "LICENSE").write_bytes(b"text")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         assert plan.actions[0].dest == root / "Other" / "LICENSE"
 
     def test_same_basename_renamed_not_overwritten(self, tmp_path: Path) -> None:
@@ -111,7 +111,7 @@ class TestBuildPlan:
         two.mkdir()
         (one / "note.txt").write_bytes(b"first")
         (two / "note.txt").write_bytes(b"second")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         dests = sorted(action.dest.name for action in plan.actions)
         assert dests == ["note (1).txt", "note.txt"]
         renamed = [a for a in plan.actions if a.renamed]
@@ -125,7 +125,7 @@ class TestBuildPlan:
         sub = root / "inbox"
         sub.mkdir()
         (sub / "report.pdf").write_bytes(b"new")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         assert len(plan.actions) == 1
         assert plan.actions[0].dest == docs / "report (1).pdf"
         assert plan.actions[0].renamed is True
@@ -138,20 +138,20 @@ class TestBuildPlan:
         sub = root / "inbox"
         sub.mkdir()
         (sub / "data.tar.gz").write_bytes(b"new")
-        plan = build_plan(root, default_config())
+        plan = build_plan(root, default_config(), recursive=True)
         assert plan.actions[0].dest.name == "data.tar (1).gz"
 
     def test_hidden_and_excluded_not_planned(self, sample_tree: Path) -> None:
         root = sample_tree.resolve()
-        plan = build_plan(root, default_config(), exclude_dirs={"node_modules"})
+        plan = build_plan(root, default_config(), exclude_dirs={"node_modules"}, recursive=True)
         src_names = {action.src.name for action in plan.actions}
         assert "lib.js" not in src_names
         assert ".hidden-file" not in src_names
 
     def test_plan_is_deterministic(self, sample_tree: Path) -> None:
         root = sample_tree.resolve()
-        first = build_plan(root, default_config(), exclude_dirs={"node_modules"})
-        second = build_plan(root, default_config(), exclude_dirs={"node_modules"})
+        first = build_plan(root, default_config(), exclude_dirs={"node_modules"}, recursive=True)
+        second = build_plan(root, default_config(), exclude_dirs={"node_modules"}, recursive=True)
         assert first == second
 
     def test_empty_tree_makes_empty_plan(self, tmp_path: Path) -> None:
@@ -167,7 +167,9 @@ class TestBuildPlan:
         assert plan.actions[0].dest == root / "Spreadsheets" / "x.csv"
 
     def test_plan_serializes_for_dry_run(self, sample_tree: Path) -> None:
-        plan = build_plan(sample_tree.resolve(), default_config(), exclude_dirs={"node_modules"})
+        plan = build_plan(
+            sample_tree.resolve(), default_config(), exclude_dirs={"node_modules"}, recursive=True
+        )
         data = plan.model_dump(mode="json")
         assert data["root"]
         assert isinstance(data["actions"], list)

@@ -140,7 +140,7 @@ class TestUndoRetry:
         root = tmp_path.resolve()
         (root / "trip").mkdir()
         (root / "trip" / "x.png").write_text("x", encoding="utf-8")
-        execute(build_plan(root, default_config()))
+        execute(build_plan(root, default_config(), recursive=True))
         (root / "trip").rmdir()
 
         manifest = latest_undoable()

@@ -12,37 +12,56 @@ include_hidden = false
 [[categories]]
 name = "Images"
 folder = "Images"
-extensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".heic", ".bmp"]
+extensions = [
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".heic", ".bmp", ".tif",
+    ".tiff", ".ico", ".avif",
+]
 priority = 10
 
 [[categories]]
 name = "Documents"
 folder = "Documents"
-extensions = [".pdf", ".docx", ".doc", ".txt", ".md", ".xlsx", ".pptx", ".odt", ".rtf"]
+extensions = [
+    ".pdf", ".docx", ".doc", ".txt", ".md", ".xlsx", ".xls", ".csv", ".pptx",
+    ".ppt", ".odt", ".ods", ".odp", ".rtf", ".epub",
+]
 priority = 10
 
 [[categories]]
 name = "Audio"
 folder = "Audio"
-extensions = [".mp3", ".wav", ".flac", ".aac", ".ogg", ".m4a"]
+extensions = [".mp3", ".wav", ".flac", ".aac", ".ogg", ".m4a", ".opus", ".wma"]
 priority = 10
 
 [[categories]]
 name = "Video"
 folder = "Video"
-extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm"]
+extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpg", ".mpeg"]
 priority = 10
 
 [[categories]]
 name = "Archives"
 folder = "Archives"
-extensions = [".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar"]
+extensions = [".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar"]
+priority = 10
+
+[[categories]]
+name = "Installers"
+folder = "Installers"
+extensions = [
+    ".exe", ".msi", ".msix", ".iso", ".img", ".dmg", ".pkg", ".deb", ".rpm",
+    ".apk", ".appimage",
+]
 priority = 10
 
 [[categories]]
 name = "Code"
 folder = "Code"
-extensions = [".py", ".js", ".ts", ".java", ".go", ".rs", ".c", ".cpp", ".h", ".rb", ".sh"]
+extensions = [
+    ".py", ".ipynb", ".js", ".ts", ".jsx", ".tsx", ".html", ".css", ".json",
+    ".xml", ".yaml", ".yml", ".toml", ".sql", ".java", ".go", ".rs", ".c",
+    ".cpp", ".h", ".cs", ".php", ".rb", ".sh", ".ps1", ".bat",
+]
 priority = 10
 
 # Explicit rules are evaluated BEFORE category extension matching.
@@ -53,7 +72,7 @@ priority = 100
 enabled = true
 
 [[rules]]
-match = "*.ISO"
-target = "Archives"
+match = "invoice*"
+target = "Invoices"
 priority = 100
 enabled = true

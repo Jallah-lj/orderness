@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.2.x | ✅ latest release |
-| < 0.2  | ❌ published as `filepilot-cli` |
+| 0.3.x | ✅ latest release |
+| < 0.3  | ❌ please upgrade |
 
 ## Reporting a vulnerability
 

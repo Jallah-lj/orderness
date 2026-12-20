@@ -33,6 +33,8 @@ class ScanResult(BaseModel):
     empty_dirs: list[Path] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     by_category: dict[str, int] = Field(default_factory=dict)
+    # Only filled by non-recursive scans; not part of the JSON report.
+    unvisited_dirs: list[Path] = Field(default_factory=list, exclude=True)
 
     @computed_field
     @property
@@ -66,8 +68,12 @@ def scan(
     *,
     exclude_dirs: Collection[str] = (),
     include_hidden: bool = False,
+    recursive: bool = True,
 ) -> ScanResult:
-    """Scan *path* recursively and return a :class:`ScanResult`.
+    """Scan *path* and return a :class:`ScanResult`.
+
+    With ``recursive=False`` only files directly inside *path* are read;
+    its subdirectories are listed in ``unvisited_dirs`` instead.
 
     * Symlinks are recorded as files but never followed (loop safety).
     * Windows directory junctions are skipped: they lead outside the tree.
@@ -110,7 +116,7 @@ def scan(
                     continue  # junction: never follow, never move
                 if entry.is_dir():
                     if entry.name.casefold() not in exclude:
-                        stack.append(entry)
+                        (stack if recursive else result.unvisited_dirs).append(entry)
                     continue
                 result.files.append(_entry_from_stat(entry, entry.stat()))
             except OSError as exc:

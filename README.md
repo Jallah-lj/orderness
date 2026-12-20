@@ -14,7 +14,7 @@ did.
 ## Features
 
 - **Smart organization** — categorize images, documents, videos, audio,
-  archives, code, and more; create category folders automatically; support
+  archives, installers, code, and more; create category folders automatically; support
   custom rules.
 - **File scanner** — recursive scans with file counts, directory sizes,
   empty-directory detection, and detailed reports.
@@ -44,7 +44,7 @@ Requires Python 3.11+.
 # Preview what would happen — touches nothing
 orderness organize ~/Downloads --dry-run
 
-# Organize for real (asks for confirmation first)
+# Organize for real (asks for confirmation first; subfolders are left alone)
 orderness organize ~/Downloads
 
 # Inspect a directory tree
@@ -71,6 +71,14 @@ Orderness scan — /tmp/tt
   Empty directories       0
   Errors                  0
 
+By category
+
+  Category    Count
+ ───────────────────
+  Documents       4
+  Code            1
+  Images          1
+
 By extension
 
   Extension   Count    Size
@@ -83,17 +91,17 @@ By extension
 
 ```console
 $ orderness organize ~/messy-folder --dry-run
-Organize plan — /tmp/tt (6 move(s))
+Organize plan — /tmp/tt (5 move(s))
 
   From                 To                             Note
  ──────────────────────────────────────────────────────────
   budget.pdf           Documents/budget.pdf
   clone-of-notes.txt   Documents/clone-of-notes.txt
-  data/extra.txt       Documents/extra.txt
   holiday-photo.jpg    Images/holiday-photo.jpg
   notes.txt            Documents/notes.txt
   script.py            Code/script.py
 
+1 subfolder(s) left alone (--recursive would move their files too).
 Dry run — no files were moved.
 ```
 
@@ -112,12 +120,12 @@ Real moves ask first, print a transaction id, and stay reversible:
 ```console
 $ orderness organize ~/messy-folder
 …
-Move 6 file(s)? y
-Moved 6 file(s). Transaction 20261219T142231184213 — undo with: orderness undo
+Move 5 file(s)? y
+Moved 5 file(s). Transaction 20261219T142231184213 — undo with: orderness undo
 
 $ orderness undo
-Undo transaction 20261219T142231184213 (6 move(s))? y
-Restored 6 file(s).
+Undo transaction 20261219T142231184213 (5 move(s))? y
+Restored 5 file(s).
 Removed 3 empty folder(s) created by Orderness.
 ```
 
@@ -125,7 +133,7 @@ Removed 3 empty folder(s) created by Orderness.
 
 | Command | Description |
 |---|---|
-| `orderness organize PATH` | Categorize files into folders (supports `--dry-run`) |
+| `orderness organize PATH` | Categorize files into folders (supports `--dry-run`, `--recursive`) |
 | `orderness scan PATH` | Recursive scan: counts, sizes, empty directories |
 | `orderness duplicates PATH` | Find duplicate files by SHA-256 |
 | `orderness report PATH` | Detailed report (table / markdown / JSON) |

@@ -129,7 +129,7 @@ the recorded moves, and marks the manifest `undone`.
 ## 6. CLI surface
 
 ```
-orderness organize PATH [--dry-run] [--yes] [--exclude ...] [--include-hidden]
+orderness organize PATH [--recursive] [--dry-run] [--yes] [--exclude ...] [--include-hidden]
 orderness scan      PATH [--exclude ...] [--json]
 orderness duplicates PATH [--min-size SIZE] [--json]
 orderness report    PATH [--format table|markdown|json] [-o FILE]
@@ -191,7 +191,8 @@ Defaults ship built-in; user config deep-merges over them.
 | D6 | Config write: `tomli-w` (tiny, pure-Python) rather than hand-rolled TOML emission | ✅ decided |
 | D7 | Duplicate detection: size prefilter → SHA-256 only within size groups | ✅ decided |
 | D8 | No auto-publish: release.yml uses PyPA **trusted publishing** on `v*` tags | ✅ decided |
-| D9 | **Organize mode: flatten into root category folders** (user decision 2026-12-19). Category folders are created directly under the target root; nested structure is not preserved; files already in their category folder are skipped, which makes organize idempotent | ✅ decided |
+| D9 | **Organize mode: flatten into root category folders** (user decision 2026-12-19). Category folders are created directly under the target root; nested structure is not preserved; files already in their category folder are skipped, which makes organize idempotent. Since 0.3.0 this needs `--recursive` (see D10) | ✅ decided |
+| D10 | **Organize scope: top level only by default** (0.3.0). Flattening subfolders by default could split up code projects; `--recursive` opts in | ✅ decided |
 
 ## 10. Roadmap (milestones & acceptance gates)
 

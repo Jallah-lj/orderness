@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Changed
+
+- **`orderness organize` now moves only the files directly inside the folder you
+  name.** Subfolders, such as code projects, stay whole. Use `--recursive` (`-r`)
+  for the previous behaviour of flattening every subfolder.
+- `orderness duplicates` skips files and folders it cannot read and lists them,
+  instead of stopping at the first one.
+
+### Added
+
+- `Installers` category: `.exe`, `.msi`, `.iso`, `.dmg`, `.deb`, `.apk`, and more.
+- More file types in the other categories, including `.csv`, `.epub`, `.html`,
+  `.json`, `.yaml`, `.tiff`, and `.wmv`. A configuration file that lists its own
+  categories is unaffected.
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
@@ -64,7 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Python 3.11–3.14), build validation, and a trusted-publishing release
   workflow.
 
-[Unreleased]: https://github.com/Jallah-lj/orderness/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Jallah-lj/orderness/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Jallah-lj/orderness/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Jallah-lj/orderness/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Jallah-lj/orderness/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Jallah-lj/orderness/compare/v0.1.0...v0.1.1

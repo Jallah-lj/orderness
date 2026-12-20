@@ -8,6 +8,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
+from orderness.exceptions import ReadError
 from orderness.scanner import FileEntry, scan
 from orderness.utils import file_hash
 
@@ -41,6 +42,7 @@ def find_duplicates(
     include_hidden: bool = False,
     algorithm: str = "sha256",
     on_progress: Callable[[int, int], None] | None = None,
+    on_error: Callable[[str], None] | None = None,
 ) -> list[DuplicateGroup]:
     """Find groups of byte-identical files under *path*.
 
@@ -52,16 +54,21 @@ def find_duplicates(
     Args:
         on_progress: called after each hash with ``(completed, total)`` where
             *total* is the number of files that will be hashed.
+        on_error: called with a message for each file or folder that cannot
+            be read; the search then carries on without it.
 
     Raises:
         PathValidationError: if *path* is invalid.
         ValueError: if *min_size* is negative.
-        ReadError: if a candidate file becomes unreadable.
+        ReadError: if a candidate file is unreadable and *on_error* is not given.
     """
     if min_size < 0:
         raise ValueError(f"min_size must be >= 0, got {min_size}")
 
     result = scan(path, exclude_dirs=exclude_dirs, include_hidden=include_hidden)
+    if on_error is not None:
+        for message in result.errors:
+            on_error(message)
     candidates = [
         entry for entry in result.files if not entry.is_symlink and min_size <= entry.size
     ]
@@ -80,8 +87,14 @@ def find_duplicates(
             continue
         by_digest: dict[str, list[Path]] = defaultdict(list)
         for entry in entries:
-            digest = file_hash(entry.path, algorithm=algorithm)
-            by_digest[digest].append(entry.path)
+            try:
+                digest = file_hash(entry.path, algorithm=algorithm)
+            except ReadError as exc:
+                if on_error is None:
+                    raise
+                on_error(str(exc))
+            else:
+                by_digest[digest].append(entry.path)
             completed += 1
             if on_progress is not None:
                 on_progress(completed, total_to_hash)

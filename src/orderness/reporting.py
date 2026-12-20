@@ -164,10 +164,8 @@ def scan_to_json(result: ScanResult) -> str:
 def render_plan(plan: MovePlan) -> RenderableType:
     """Build the Rich renderable previewing an organize plan."""
     if not plan.actions:
-        return Text(
-            f"Nothing to organize — {len(plan.skipped)} file(s) already in place.",
-            style="green",
-        )
+        detail = f" — {len(plan.skipped)} file(s) already in place" if plan.skipped else ""
+        return Text(f"Nothing to organize{detail}.", style="green")
 
     table = Table(
         title=f"Organize plan — {escape(str(plan.root))} ({len(plan.actions)} move(s))",

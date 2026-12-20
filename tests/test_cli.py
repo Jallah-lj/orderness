@@ -133,7 +133,7 @@ class TestOrganizeCommand:
         assert not (sample_tree / "Images").exists()
 
     def test_organize_with_yes(self, sample_tree: Path, fp_home: Path) -> None:
-        result = runner.invoke(app, ["organize", str(sample_tree), "--yes"])
+        result = runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
         assert result.exit_code == 0
         assert (sample_tree / "Images" / "a.png").read_bytes() == b"12345"
         assert (sample_tree / "Documents" / "b.pdf").exists()
@@ -157,8 +157,8 @@ class TestOrganizeCommand:
         assert (sample_tree / "Images" / "a.png").exists()
 
     def test_organize_is_idempotent(self, sample_tree: Path, fp_home: Path) -> None:
-        runner.invoke(app, ["organize", str(sample_tree), "--yes"])
-        result = runner.invoke(app, ["organize", str(sample_tree), "--yes"])
+        runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
+        result = runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
         assert result.exit_code == 0
         assert "Nothing to organize" in result.output
 
@@ -170,7 +170,7 @@ class TestOrganizeCommand:
 
 class TestUndoCommand:
     def test_undo_restores_tree(self, sample_tree: Path, fp_home: Path) -> None:
-        runner.invoke(app, ["organize", str(sample_tree), "--yes"])
+        runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
         assert (sample_tree / "Images" / "a.png").exists()
 
         result = runner.invoke(app, ["undo", "--yes"])
@@ -181,7 +181,7 @@ class TestUndoCommand:
         assert not (sample_tree / "Images").exists()
 
     def test_undo_list(self, sample_tree: Path, fp_home: Path) -> None:
-        runner.invoke(app, ["organize", str(sample_tree), "--yes"])
+        runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
         result = runner.invoke(app, ["undo", "--list"])
         assert result.exit_code == 0
         assert "committed" in result.output
@@ -197,7 +197,7 @@ class TestUndoCommand:
         assert "no transaction to undo" in result.output
 
     def test_undo_decline_prompt(self, sample_tree: Path, fp_home: Path) -> None:
-        runner.invoke(app, ["organize", str(sample_tree), "--yes"])
+        runner.invoke(app, ["organize", str(sample_tree), "--recursive", "--yes"])
         result = runner.invoke(app, ["undo"], input="n\n")
         assert result.exit_code == 1
         assert (sample_tree / "Images" / "a.png").exists()  # still moved

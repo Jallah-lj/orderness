@@ -75,6 +75,17 @@ def cli_errors() -> Iterator[None]:
         raise typer.Exit(code=exc.exit_code) from exc
 
 
+def _warn_unreadable(messages: list[str]) -> None:
+    """Tell the user (on stderr) what could not be checked."""
+    if not messages:
+        return
+    err_console.print(f"[yellow]Skipped {len(messages)} unreadable item(s):[/yellow]")
+    for message in messages[:10]:
+        err_console.print(f"  [yellow]•[/yellow] {escape(message)}")
+    if len(messages) > 10:
+        err_console.print(f"  ... and {len(messages) - 10} more")
+
+
 @app.callback()
 def _root() -> None:
     """Organize, scan, and deduplicate your files — safely."""
@@ -186,13 +197,17 @@ def duplicates(
         excludes = set(config.general.exclude_dirs) | set(exclude)
         hidden = config.general.include_hidden or include_hidden
 
+        unreadable: list[str] = []
+
         if json_out:
             groups = find_duplicates(
                 path,
                 min_size=min_size,
                 exclude_dirs=excludes,
                 include_hidden=hidden,
+                on_error=unreadable.append,
             )
+            _warn_unreadable(unreadable)
             typer.echo(json.dumps([group.model_dump(mode="json") for group in groups], indent=2))
             return
 
@@ -217,9 +232,11 @@ def duplicates(
                 exclude_dirs=excludes,
                 include_hidden=hidden,
                 on_progress=tick,
+                on_error=unreadable.append,
             )
 
         console.print(render_duplicates_table(groups))
+        _warn_unreadable(unreadable)
 
 
 @app.command()
@@ -229,6 +246,9 @@ def organize(
         False, "--dry-run", "-n", help="Preview the plan without moving anything"
     ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip the confirmation prompt"),
+    recursive: bool = typer.Option(
+        False, "--recursive", "-r", help="Also pull files out of subfolders (flattens them)"
+    ),
     exclude: list[str] = typer.Option(
         [], "--exclude", "-e", help="Extra directory names to exclude (repeatable)"
     ),
@@ -243,9 +263,20 @@ def organize(
         hidden = config.general.include_hidden or include_hidden
 
         with console.status("Planning..."):
-            plan = build_plan(path, config, exclude_dirs=excludes, include_hidden=hidden)
+            plan = build_plan(
+                path,
+                config,
+                exclude_dirs=excludes,
+                include_hidden=hidden,
+                recursive=recursive,
+            )
 
         console.print(render_plan(plan))
+        if plan.untouched_dirs:
+            console.print(
+                f"[dim]{len(plan.untouched_dirs)} subfolder(s) left alone "
+                "(--recursive would move their files too).[/dim]"
+            )
         if not plan.actions:
             return
 
